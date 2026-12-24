@@ -1,41 +1,28 @@
-# battleship 接手紀錄
+# 專案交接｜battleship（海戰棋）
 
-## 施工前查核與適用條件
+> 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 目前狀態（v001）
+- **授權**：MIT（純 JS 貝氏機率密度熱圖引擎，單一輕量版即達最佳資訊理論水準）。
+- **正式站**：`https://peterkuo.github.io/battleship/`（Repo：`peterkuo/battleship`）。
+- **核心功能**：10×10 經典五艦海戰棋（5/4/3/3/2）、L1–L6 校準 AI（含精確機率熱圖與奇偶校驗搜尋）、防作弊 Commit-Reveal（純 JS FIPS 180-4 SHA-256 + 128-bit Nonce）、點選旋轉／Pointer 拖曳／懸停預覽擺陣、觀戰隱私遮罩、悔棋／前進（含 P2P 雙方同意）、名局與殘局情境（`classics.js`）、獨立分享／QR、單檔離線 `offline.html`。
 
-## 預覽編號
+## 檔案分工
+- `engine.js`：10×10 艦隊擺放驗證、開火／擊沉／勝負、`undoShot`/`redoShot`、純 JS SHA-256 Commit-Reveal 驗證、`buildSpectatorSnapshot`。
+- `ai.js`：L1–L6 校準 AI（均步 L1=95.5 → L6≈43–45）、貝氏機率熱圖與評估建議。
+- `app.js` / `style.css`：無印木質海圖、直接點選／智慧旋轉／Pointer 拖曳＋綠紅懸停預覽、可捲動砲擊紀錄、獨立分享與 QR。
+- `classics.js` / `pvp.js` / `qr.js` / `locales.js`：經典戰役與殘局、防作弊 P2P 同步、離線 SVG QR、18 語系。
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 驗證與建置指令
+```powershell
+node tools/offline.mjs
+node --test tools/verify.mjs tests/battleship.test.mjs
+node tools/audit-battleship.mjs
+node tools/audit-mutation.mjs
+node tools/calibrate-levels.mjs
+node tools/preview.mjs
+```
 
-## 歷史版本
-
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /battleship/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 battleship 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已驗收項目
+- `tools/verify.mjs`：16/16 PASS；`tests/battleship.test.mjs`：8/8 PASS。
+- 完整 6 層審計見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：1,000 局參考模型交叉驗證、208 組 FIPS 180-4 SHA-256 比對、104 項防作弊與觀戰隱私攻擊模擬、12/12（100%）定向突變擊殺。

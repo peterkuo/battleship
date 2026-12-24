@@ -1,6 +1,6 @@
 {
-  "name": "battleship",
-  "short_name": "battleship",
+  "name": "Anti-Cheat Battleship",
+  "short_name": "Battleship",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

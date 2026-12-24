@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="battleship — a simple offline counter for phones, tablets and desktops.">
-  <title>battleship</title>
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="Anti-Cheat Battleship — Classic 10×10 Battleship with SHA-256 Commit-Reveal zero ship-moving verification, Bayesian AI, Local 2P, and Online P2P with live spectators.">
+  <title>Anti-Cheat Battleship</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -14,6 +14,11 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./ai.js"></script>
+  <script defer src="./classics.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./pvp.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -22,24 +27,312 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">battleship</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="title-group">
+        <strong id="appTitle" data-text="appTitle">Anti-Cheat Battleship</strong>
+        <span id="modeBadge" class="mode-badge"></span>
+        <span class="version-line" dir="ltr"><small id="version"></small></span>
+      </div>
+      <div class="top-controls">
+        <select id="aiLevelSelect" aria-label="AI Level">
+          <option value="1">L1</option>
+          <option value="2">L2</option>
+          <option value="3">L3</option>
+          <option value="4" selected>L4</option>
+          <option value="5">L5</option>
+          <option value="6">L6</option>
+        </select>
+        <select id="assistSelect" aria-label="Computer Assist" hidden>
+          <option value="off" data-text="assistOff">Assist: Off</option>
+          <option value="both" data-text="assistBoth">Assist: Both</option>
+          <option value="p1" data-text="assistP1">Assist: P1 Only</option>
+          <option value="p2" data-text="assistP2">Assist: P2 Only</option>
+        </select>
+        <select id="language" aria-label="Language"></select>
+        <button id="quickShareBtn" type="button" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg></button>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <section class="status-bar" aria-live="polite">
+      <div id="statusText" class="status-text">Place Your Fleet</div>
+      <div class="status-pills">
+        <span id="commitBadge" class="pill pill-lock" hidden></span>
+        <span id="spectatorBadge" class="pill pill-spec" hidden></span>
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
+      <span id="pvpConsentText"></span>
+      <div class="pvp-banner-actions">
+        <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
+        <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
+      </div>
+    </div>
+
+    <section id="studyBar" class="context-bar" hidden>
+      <div class="context-head">
+        <div class="context-titles">
+          <strong id="studyTitle"></strong>
+          <p id="studyDesc" class="hint"></p>
+        </div>
+        <div class="context-nav">
+          <button id="studyPrevBtn" type="button" class="small-btn" data-text="studyPrev">Prev</button>
+          <button id="studyNextBtn" type="button" class="small-btn" data-text="studyNext">Next</button>
+          <button id="studyListBtn" type="button" class="small-btn" data-text="studyList">Puzzles</button>
+        </div>
+      </div>
+      <div id="studyFeedback" class="study-feedback" hidden></div>
+      <div class="context-actions">
+        <button id="studyResetBtn" type="button" class="small-btn" data-text="studyReset">Reset Puzzle</button>
+        <button id="studyTakeoverBtn" type="button" class="small-btn primary-btn" data-text="studyTakeover">Takeover &amp; Finish</button>
+        <button id="studyExitBtn" type="button" class="small-btn" data-text="studyExit">Exit</button>
+      </div>
+    </section>
+
+    <section id="setupBar" class="context-bar" hidden>
+      <div class="context-head">
+        <div class="context-titles">
+          <strong data-text="modeSetup">Custom Setup</strong>
+          <p id="setupHint" class="hint" data-text="setupHint">Place a 5-ship target fleet, optionally mark pre-fired shots, then practice or share.</p>
+        </div>
+        <div class="context-nav">
+          <button id="setupToolShip" type="button" class="small-btn" aria-pressed="true" data-text="setupToolShip">Place Ships</button>
+          <button id="setupToolShot" type="button" class="small-btn" aria-pressed="false" data-text="setupToolShot">Mark Shots</button>
+        </div>
+      </div>
+      <div class="context-actions">
+        <button id="setupPlayBtn" type="button" class="small-btn primary-btn" disabled data-text="setupPlay">Start Practice Hunt</button>
+        <button id="setupShareBtn" type="button" class="small-btn" disabled data-text="setupShare">Share Puzzle URL</button>
+        <button id="setupQrBtn" type="button" class="small-btn" disabled data-text="showQr">QR Code</button>
+        <button id="setupExitBtn" type="button" class="small-btn" data-text="studyExit">Exit</button>
+      </div>
+    </section>
+
+    <div id="shotLog" class="shot-log" hidden aria-label="Shot Log"></div>
+
+    <section id="resultCard" class="result-card" hidden>
+      <h2 id="resultHeadline"></h2>
+      <div id="auditBadge" class="audit-badge"></div>
+      <p id="auditDetail" class="audit-detail"></p>
+      <div class="result-actions">
+        <button id="rematchBtn" type="button" class="primary-btn" data-text="rematch">Rematch</button>
+      </div>
+    </section>
+
+    <section id="placementPanel" class="panel">
+      <div class="panel-head">
+        <h2 id="placeTitle" data-text="placeFleet">Place Your Fleet</h2>
+        <p id="placeHint" class="hint" data-text="placeHint">Tap a ship, rotate if needed, then tap the grid to place.</p>
+      </div>
+      <div class="placement-layout">
+        <div class="board-wrap">
+          <svg id="placeBoard" class="grid-svg" viewBox="0 0 330 330" role="img" aria-label="Fleet placement grid"></svg>
+        </div>
+        <div class="dock-wrap">
+          <div id="shipPalette" class="ship-palette"></div>
+          <div class="place-actions">
+            <button id="rotateBtn" type="button" class="sec-btn"></button>
+            <button id="randomBtn" type="button" class="sec-btn" data-text="randomFleet">Random Fleet</button>
+            <button id="clearBtn" type="button" class="sec-btn" data-text="clear">Clear</button>
+            <button id="lockBtn" type="button" class="primary-btn" disabled data-text="lockFleet">Lock Fleet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="battlePanel" class="panel" hidden>
+      <div id="boardsGrid" class="boards-grid">
+        <div class="board-card">
+          <div class="board-head">
+            <h2 id="radarTitle" data-text="enemyRadar">Enemy Radar</h2>
+            <span id="evalHint" class="eval-hint" hidden></span>
+          </div>
+          <div id="enemyFleetBar" class="fleet-bar"></div>
+          <div class="board-wrap">
+            <svg id="radarBoard" class="grid-svg" viewBox="0 0 330 330" role="img" aria-label="Enemy radar grid"></svg>
+          </div>
+        </div>
+        <div id="ownBoardCard" class="board-card">
+          <div class="board-head">
+            <h2 id="ownTitle" data-text="yourFleet">Your Fleet</h2>
+          </div>
+          <div id="ownFleetBar" class="fleet-bar"></div>
+          <div class="board-wrap">
+            <svg id="ownBoard" class="grid-svg" viewBox="0 0 330 330" role="img" aria-label="Your fleet grid"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shieldOverlay" class="shield-card" hidden>
+      <h2 id="shieldText">Pass device to Player 2</h2>
+      <button id="shieldReadyBtn" type="button" class="primary-btn" data-text="readyBtn">I'm Ready</button>
+    </section>
+
+    <nav id="actionBar" class="action-bar" aria-label="Game controls">
+      <div id="moveSlot" class="action-group">
+        <button id="undoBtn" type="button" disabled>
+          <span class="btn-icon" aria-hidden="true">↶</span>
+          <span class="btn-label" data-text="undo">Undo</span>
+        </button>
+        <button id="redoBtn" type="button" disabled>
+          <span class="btn-icon" aria-hidden="true">↷</span>
+          <span class="btn-label" data-text="redo">Forward</span>
+        </button>
+      </div>
+      <div id="evalSlot" class="action-group">
+        <button id="evalToggle" type="button" aria-pressed="false">
+          <span class="btn-icon" aria-hidden="true">◎</span>
+          <span class="btn-label" data-text="evaluate">Evaluate</span>
+        </button>
+      </div>
+      <div class="action-group end-group">
+        <button id="newGameBtn" type="button">
+          <span class="btn-icon" aria-hidden="true">↺</span>
+          <span class="btn-label" data-text="newGame">New Game</span>
+        </button>
+        <button id="modesBtn" type="button" aria-haspopup="dialog">
+          <span class="btn-icon" aria-hidden="true">☰</span>
+          <span class="btn-label" data-text="modesMenu">Modes</span>
+        </button>
+        <button id="forfeitBtn" type="button" class="danger-btn" hidden>
+          <span class="btn-label" data-text="forfeit">Forfeit</span>
+        </button>
+      </div>
+    </nav>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+
+  <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <dialog id="modesDialog" aria-labelledby="modesHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="modesHeading" data-text="modesMenu">Modes</h2>
+      <button id="modesClose" type="submit" class="icon-close" aria-label="Close">×</button>
     </form>
+    <div class="menu-stack">
+      <button id="modeSolo" type="button" class="menu-item">
+        <strong data-text="modeSolo">Solo vs AI</strong>
+        <span data-text="modeSoloDesc">Play against the 6-level Bayesian AI</span>
+      </button>
+      <button id="modeLocal" type="button" class="menu-item">
+        <strong data-text="modeLocal">Local 2P</strong>
+        <span data-text="modeLocalDesc">Pass-and-play on one device with privacy shield</span>
+      </button>
+      <button id="modeOnline" type="button" class="menu-item">
+        <strong data-text="modeOnline">Online P2P</strong>
+        <span data-text="modeOnlineDesc">Create or join a 4-digit P2P room with SHA-256 anti-cheat</span>
+      </button>
+      <button id="modeStudy" type="button" class="menu-item">
+        <strong data-text="modeStudy">Practice Puzzles</strong>
+        <span data-text="modeStudyDesc">12 curated tactical hunting &amp; endgame exercises</span>
+      </button>
+      <button id="modeSetup" type="button" class="menu-item">
+        <strong data-text="modeSetup">Custom Setup</strong>
+        <span data-text="modeSetupDesc">Build a custom enemy fleet to practice or share as a puzzle</span>
+      </button>
+      <button id="modeIO" type="button" class="menu-item">
+        <strong data-text="modeIO">Save / Load Battle</strong>
+        <span data-text="modeIODesc">Export battle code or paste a puzzle/record to import</span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="studyDialog" aria-labelledby="studyHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="studyHeading" data-text="modeStudy">Practice Puzzles</h2>
+      <button id="studyClose" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div id="studyListBox" class="study-list"></div>
+  </dialog>
+
+  <dialog id="ioDialog" aria-labelledby="ioHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="ioHeading" data-text="modeIO">Save / Load Battle</h2>
+      <button id="ioClose" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="io-section">
+      <h3 data-text="ioExportTitle">Export Current Position</h3>
+      <textarea id="ioExportText" class="io-textarea" rows="3" readonly aria-label="Export code"></textarea>
+      <div class="share-grid">
+        <button id="ioCopyCodeBtn" type="button" class="sec-btn" data-text="ioCopyCode">Copy Code</button>
+        <button id="ioCopySummaryBtn" type="button" class="sec-btn" data-text="copySummary">Copy battle summary</button>
+      </div>
+    </div>
+    <div class="io-section">
+      <h3 data-text="ioImportTitle">Import Code / URL / JSON</h3>
+      <textarea id="ioImportInput" class="io-textarea" rows="3" placeholder="BS1-... / ?puzzle=... / JSON" aria-label="Import code"></textarea>
+      <p id="ioError" class="io-error" hidden></p>
+      <button id="ioImportBtn" type="button" class="primary-btn full-w" data-text="ioImportBtn">Load into Practice</button>
+    </div>
+  </dialog>
+
+  <dialog id="shareDialog" aria-labelledby="shareHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="shareHeading" data-text="shareTitle">Share</h2>
+      <button id="shareClose" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div id="shareRoomBox" class="share-section" hidden>
+      <div class="room-code-display" dir="ltr">
+        <span data-text="roomCode">Room Code</span>: <strong id="shareRoomCode">----</strong>
+      </div>
+      <div class="share-grid">
+        <button id="shareRoomLinkBtn" type="button" class="sec-btn" data-text="copyRoomLink">Copy room / spectate link</button>
+        <button id="shareRoomQrBtn" type="button" class="sec-btn" data-text="roomQr">Room QR Code</button>
+      </div>
+    </div>
+    <div class="share-section">
+      <div class="share-grid">
+        <button id="shareUrlBtn" type="button" class="sec-btn" data-text="copyPageUrl">Copy page link</button>
+        <button id="shareQrBtn" type="button" class="sec-btn" data-text="showQr">QR Code</button>
+        <button id="shareSummaryBtn" type="button" class="primary-btn full-w" data-text="copySummary">Copy battle summary</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="qrDialog" aria-labelledby="qrHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="qrHeading" data-text="showQr">QR Code</h2>
+      <button id="qrClose" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="qr-dialog-body">
+      <div id="qrDialogBox" class="qr-box"></div>
+      <p id="qrDialogCaption" class="hint" data-text="qrCaption">Scan to open on another phone or tablet.</p>
+    </div>
+  </dialog>
+
+  <dialog id="p2pDialog" aria-labelledby="p2pHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="p2pHeading" data-text="p2pTitle">Online P2P Room</h2>
+      <button id="p2pClose" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div id="p2pSetup" class="p2p-block">
+      <button id="createRoomBtn" type="button" class="primary-btn full-w" data-text="createRoom">Create Room</button>
+      <div class="join-row">
+        <input id="roomCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="1234" aria-label="Room Code">
+        <button id="joinRoomBtn" type="button" class="sec-btn" data-text="joinRoom">Join Room</button>
+      </div>
+    </div>
+    <div id="p2pActive" class="p2p-block" hidden>
+      <div class="room-code-display" dir="ltr">
+        <span data-text="roomCode">Room Code</span>: <strong id="activeRoomCode">----</strong>
+      </div>
+      <div id="qrBox" class="qr-box" hidden></div>
+      <p id="p2pStatusLine" class="hint"></p>
+      <div class="p2p-btns">
+        <button id="copyLinkBtn" type="button" class="sec-btn" data-text="copyLink">Copy Invite Link</button>
+        <button id="leaveRoomBtn" type="button" class="danger-btn" data-text="leaveRoom">Leave Room</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <h3 data-text="helpRuleTitle">Anti-Cheat SHA-256 Rules</h3>
+    <p data-text="helpRuleBody"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
