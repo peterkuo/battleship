@@ -2,20 +2,29 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v001）
+## 目前狀態（v002）
 - **授權**：MIT（純 JS 貝氏機率密度熱圖引擎，單一輕量版即達最佳資訊理論水準）。
 - **正式站**：`https://peterkuo.github.io/battleship/`（Repo：`peterkuo/battleship`）。
-- **核心功能**：10×10 經典五艦海戰棋（5/4/3/3/2）、L1–L6 校準 AI（含精確機率熱圖與奇偶校驗搜尋）、防作弊 Commit-Reveal（純 JS FIPS 180-4 SHA-256 + 128-bit Nonce）、點選旋轉／Pointer 拖曳／懸停預覽擺陣、觀戰隱私遮罩、悔棋／前進（含 P2P 雙方同意）、名局與殘局情境（`classics.js`）、獨立分享／QR、單檔離線 `offline.html`。
+- **R2 規範升級摘要（2026-12-25，對齊 `webapp-kit` `d6540e5`）**：
+  - 四層 `docs/KNOWLEDGE.md`（保留既有三項專案憲法與關鍵決策，補齊技術真相與踩坑）。
+  - 防禦性前端：偏好設定改版為 `bs_prefs`（`schemaVersion: 1`、全 `try/catch`、損毀 JSON 降級＋相容遷移舊鍵），加入全域 `window.onerror` / `unhandledrejection` 逃生橫幅（重設設定／重新載入／關閉）。
+  - 系列一致與 UI 打磨：補齊 `--surface`、`--radius: 12px`、`--tap-min: 44px` 與 `@media (prefers-reduced-motion: reduce)`；修正 WCAG AA 對比度（`--soft: #595348`、`eval-hint: #92400e`）；主要互動與頂列／關閉鈕升至 ≥ 44×44px；補齊 Open Graph（`og:type`、`og:title`、`og:description`）；支援 `?` 開說明與 `Esc` 關閉錯誤橫幅／彈窗；細部卡片陰影、Hover 與結果卡勝負框線打磨；Toast 柔順淡入淡出（1.8s 不擠動版面）。
+  - **R053 分享配置（`main`）**：保留頂列 `#quickShareBtn` 分享視窗（QR＋房號＋棋譜摘要），新增 `#shareNativeBtn` 與結算卡 `#resultShareBtn`（優先呼叫 `navigator.share`，不支援降級複製乾淨正式網址，`file://` 回退官方網址防洩本機路徑）。
+  - **18 語系補齊**：新增 `shareDevice`、`errorRecoveryMsg`、`errorResetBtn`、`errorReloadBtn` 四鍵完整 18 語系翻譯。
+  - **CI 與歷史封存**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（`tools/preview.mjs` 匯出 `isAllowedPreviewFile`），並封存 `v001` 至 `history/v001.html`。
+- **公開清單同步**：本輪未修改 `webApps` 公開清單，待協調者統一批次同步至 `v002`。
 
 ## 檔案分工
 - `engine.js`：10×10 艦隊擺放驗證、開火／擊沉／勝負、`undoShot`/`redoShot`、純 JS SHA-256 Commit-Reveal 驗證、`buildSpectatorSnapshot`。
 - `ai.js`：L1–L6 校準 AI（均步 L1=95.5 → L6≈43–45）、貝氏機率熱圖與評估建議。
-- `app.js` / `style.css`：無印木質海圖、直接點選／智慧旋轉／Pointer 拖曳＋綠紅懸停預覽、可捲動砲擊紀錄、獨立分享與 QR。
+- `app.js` / `style.css`：無印木質海圖、直接點選／智慧旋轉／Pointer 拖曳＋綠紅懸停預覽、可捲動砲擊紀錄、獨立分享與 QR、版本化偏好與錯誤復原橫幅。
 - `classics.js` / `pvp.js` / `qr.js` / `locales.js`：經典戰役與殘局、防作弊 P2P 同步、離線 SVG QR、18 語系。
+- `.github/workflows/verify.yml` / `tools/smoke.mjs`：CI 靜態／單元／無頭瀏覽器與 Pages 煙霧檢查。
 
 ## 驗證與建置指令
 ```powershell
-node tools/offline.mjs
+node tools/prepare-preview.mjs
+node tools/history.mjs <prev-commit-sha>
 node --test tools/verify.mjs tests/battleship.test.mjs
 node tools/audit-battleship.mjs
 node tools/audit-mutation.mjs
@@ -23,6 +32,17 @@ node tools/calibrate-levels.mjs
 node tools/preview.mjs
 ```
 
-## 已驗收項目
-- `tools/verify.mjs`：16/16 PASS；`tests/battleship.test.mjs`：8/8 PASS。
-- 完整 6 層審計見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：1,000 局參考模型交叉驗證、208 組 FIPS 180-4 SHA-256 比對、104 項防作弊與觀戰隱私攻擊模擬、12/12（100%）定向突變擊殺。
+## 已驗收項目（v002）
+- 靜態、離線、封存與單元測試：`node --test tools/verify.mjs tests/battleship.test.mjs` → **27/27 PASS**（含 18 語系完整性、單檔 `offline.html` 同步與 MIT 授權、`history/v001.html` 封存隔離與 CSP 檢查）。
+- JS 語法檢查：`node --check app.js locales.js tools/preview.mjs tools/smoke.mjs` → PASS。
+- 無頭瀏覽器煙霧測試（Chrome CDP，測完已刪除暫存腳本）：
+  - 桌面 `1280×800` 與手機 `390×844`：0 `console.error` / 0 `pageerror` / 0 失敗請求、0px 水平溢位、版號 `v002`、OG meta 齊備、主按鍵與頂列觸控區 ≥ `44×44px`。
+  - 核心互動與微互動：隨機擺陣 → 鎖定艦隊 → 開火與 AI 回擊 → 評估熱圖 → 悔棋／前進 → 投降結算卡（`is-lose`）→ R053 `resultShareBtn`（`navigator.share` 乾淨網址＋降級複製＋1.8s 零擠動 Toast）→ 獨立分享彈窗與 QR `<svg>` 渲染 → `?` 開說明 → `history/index.json` 讀出 `v001`。
+  - 防禦性前端：`bs_prefs`（`schemaVersion: 1`）跨重整還原、損毀 JSON 自動降級至舊鍵不白屏、全域 `unhandledrejection` 逃生橫幅顯示與 `Esc` 關閉。
+  - 離線單檔 `file:///.../offline.html`：`v002`、0 溢位、0 錯誤、分享網址自動回退 `https://peterkuo.github.io/battleship/`（不洩漏本機路徑）。
+- WCAG AA 對比度驗算：`--soft: #595348` 配 `--btn: #e7e2d5` 為 `5.89:1`、`.eval-hint` `#92400e` 配 `#fef3c7` 為 `6.37:1`，全數 ≥ `4.5:1`。
+- 前版核心邏輯（`engine.js`、`ai.js`、`classics.js`、`pvp.js` 本輪未改動）6 層審計見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)。
+
+## 已知限制與下一步
+- 實機 iPhone Safari / Android Chrome 主畫面獨立安裝模式與實體觸控手勢待真人抽測。
+- 待協調者統一將 `webApps` 公開清單同步至 `v002`。

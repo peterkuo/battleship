@@ -3,14 +3,17 @@
   background: #f4f1e8;
   color: #2c2a26;
   --bg: #f4f1e8;
-  --card: #fbf9f3;
+  --surface: #fbf9f3;
+  --card: var(--surface);
   --btn: #e7e2d5;
   --btn-active: #dcd5c4;
   --ink: #2c2a26;
   --line: #d6cfc0;
-  --soft: #6c655a;
+  --soft: #595348;
   --accent: #38574a;
   --accent-strong: #2b4439;
+  --radius: 12px;
+  --tap-min: 44px;
   --sea: #e7eff2;
   --sea-grid: #bfd0d8;
   --ship: #355a68;
@@ -107,17 +110,17 @@ main {
   flex-wrap: wrap;
 }
 .topbar button, .topbar select {
-  min-height: 36px;
-  min-width: 36px;
-  padding: 4px 8px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 4px 10px;
 }
 
 button, select, input, #offline {
   min-width: 0;
-  min-height: 40px;
+  min-height: var(--tap-min);
   font: inherit;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(var(--radius) - 2px);
   background: var(--btn);
   color: inherit;
   padding: 6px 10px;
@@ -127,6 +130,7 @@ button, select, input, #offline {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: background-color .14s ease, filter .14s ease, border-color .14s ease, opacity .14s ease;
 }
 select { font-size: .88rem; max-width: 10.5rem }
 #aiLevelSelect { min-width: 52px; max-width: 4.5rem }
@@ -139,22 +143,50 @@ input[type="text"] {
   min-width: 0;
   flex: 1;
 }
+@media (hover: hover) {
+  button:not(:disabled):hover, select:not(:disabled):hover, #offline:hover { filter: brightness(.96) }
+  .primary-btn:not(:disabled):hover { background: var(--accent-strong); filter: none }
+}
 button:active { filter: brightness(.92) }
 button:disabled { opacity: .45; cursor: not-allowed }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-.icon-close { min-width: 36px; min-height: 36px; padding: 4px 10px; font-size: 1.15rem }
+.icon-close { min-width: var(--tap-min); min-height: var(--tap-min); padding: 4px 10px; font-size: 1.15rem }
 
-/* Status Bar */
-.status-bar {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* Global Error Escape Banner */
+.error-banner {
+  background: var(--warn-bg);
+  border: 1.5px solid #e0a5a0;
+  border-radius: var(--radius);
   padding: 8px 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+.error-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* Status Bar */
+.status-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 2px rgba(44, 42, 38, .05);
 }
 .status-text {
   font-weight: 600;
@@ -199,16 +231,16 @@ button:disabled { opacity: .45; cursor: not-allowed }
   margin-inline-start: auto;
 }
 .small-btn {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   font-size: .86rem;
 }
 
 /* Scrollable Shot Log */
 .shot-log {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 6px 10px;
   display: flex;
   align-items: center;
@@ -216,9 +248,11 @@ button:disabled { opacity: .45; cursor: not-allowed }
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
-  min-height: 38px;
+  min-height: 40px;
   max-width: 100%;
   scrollbar-width: thin;
+  scroll-behavior: smooth;
+  box-shadow: 0 1px 2px rgba(44, 42, 38, .04);
 }
 .shot-log-empty {
   font-size: .82rem;
@@ -252,7 +286,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 
 /* Result Card */
 .result-card {
-  background: var(--card);
+  background: var(--surface);
   border: 2px solid var(--line);
   border-radius: 14px;
   padding: 14px;
@@ -260,7 +294,10 @@ button:disabled { opacity: .45; cursor: not-allowed }
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, .06);
 }
+.result-card.is-win { border-color: var(--ok) }
+.result-card.is-lose { border-color: #d99d97 }
 .result-card h2 { margin: 0; font-size: 1.15rem }
 .audit-badge {
   display: inline-block;
@@ -277,7 +314,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 
 /* Panels & Boards */
 .panel {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px;
@@ -285,6 +322,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  box-shadow: 0 1px 3px rgba(44, 42, 38, .05);
 }
 .panel-head h2 { margin: 0; font-size: 1.02rem }
 .hint { margin: 4px 0 0; font-size: .88rem; color: var(--soft) }
@@ -331,7 +369,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 .eval-hint {
   font-size: .82rem;
   font-weight: 600;
-  color: #b45309;
+  color: #92400e;
   background: #fef3c7;
   padding: 2px 8px;
   border-radius: 8px;
@@ -649,7 +687,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 .app-toast {
   position: fixed;
   margin: 0;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border: 0;
   border-radius: 999px;
   background: var(--ink);
@@ -661,7 +699,10 @@ button:disabled { opacity: .45; cursor: not-allowed }
   z-index: 9999;
   max-width: min(90vw, 22rem);
   text-align: center;
+  opacity: 0;
+  transition: opacity .16s ease;
 }
+.app-toast.is-visible { opacity: 1 }
 .app-toast:not(:popover-open):not(.is-open) { display: none }
 
 dialog {
@@ -671,8 +712,9 @@ dialog {
   overflow: auto;
   border: 0;
   border-radius: 18px;
-  background: var(--card);
+  background: var(--surface);
   padding: 18px;
+  box-shadow: 0 18px 48px rgba(38, 45, 41, .22);
 }
 dialog::backdrop { background: #262d294d }
 dialog h2 { margin: 0; font-size: 1.12rem }
@@ -708,3 +750,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #pastVersions a:active { opacity: .72 }
 #placeBoard { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab }
 #placeBoard:active { cursor: grabbing }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

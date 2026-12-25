@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Anti-Cheat Battleship — Classic 10×10 Battleship with SHA-256 Commit-Reveal zero ship-moving verification, Bayesian AI, Local 2P, and Online P2P with live spectators.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anti-Cheat Battleship">
+  <meta property="og:description" content="Anti-Cheat Battleship — Classic 10×10 Battleship with SHA-256 Commit-Reveal zero ship-moving verification, Bayesian AI, Local 2P, and Online P2P with live spectators.">
   <title>Anti-Cheat Battleship</title>
   <meta name="robots" content="noindex">
   <style>
@@ -14,14 +17,17 @@
   background: #f4f1e8;
   color: #2c2a26;
   --bg: #f4f1e8;
-  --card: #fbf9f3;
+  --surface: #fbf9f3;
+  --card: var(--surface);
   --btn: #e7e2d5;
   --btn-active: #dcd5c4;
   --ink: #2c2a26;
   --line: #d6cfc0;
-  --soft: #6c655a;
+  --soft: #595348;
   --accent: #38574a;
   --accent-strong: #2b4439;
+  --radius: 12px;
+  --tap-min: 44px;
   --sea: #e7eff2;
   --sea-grid: #bfd0d8;
   --ship: #355a68;
@@ -118,17 +124,17 @@ main {
   flex-wrap: wrap;
 }
 .topbar button, .topbar select {
-  min-height: 36px;
-  min-width: 36px;
-  padding: 4px 8px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 4px 10px;
 }
 
 button, select, input, #offline {
   min-width: 0;
-  min-height: 40px;
+  min-height: var(--tap-min);
   font: inherit;
   border: 0;
-  border-radius: 10px;
+  border-radius: calc(var(--radius) - 2px);
   background: var(--btn);
   color: inherit;
   padding: 6px 10px;
@@ -138,6 +144,7 @@ button, select, input, #offline {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  transition: background-color .14s ease, filter .14s ease, border-color .14s ease, opacity .14s ease;
 }
 select { font-size: .88rem; max-width: 10.5rem }
 #aiLevelSelect { min-width: 52px; max-width: 4.5rem }
@@ -150,22 +157,50 @@ input[type="text"] {
   min-width: 0;
   flex: 1;
 }
+@media (hover: hover) {
+  button:not(:disabled):hover, select:not(:disabled):hover, #offline:hover { filter: brightness(.96) }
+  .primary-btn:not(:disabled):hover { background: var(--accent-strong); filter: none }
+}
 button:active { filter: brightness(.92) }
 button:disabled { opacity: .45; cursor: not-allowed }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
-.icon-close { min-width: 36px; min-height: 36px; padding: 4px 10px; font-size: 1.15rem }
+.icon-close { min-width: var(--tap-min); min-height: var(--tap-min); padding: 4px 10px; font-size: 1.15rem }
 
-/* Status Bar */
-.status-bar {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* Global Error Escape Banner */
+.error-banner {
+  background: var(--warn-bg);
+  border: 1.5px solid #e0a5a0;
+  border-radius: var(--radius);
   padding: 8px 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   justify-content: space-between;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+.error-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* Status Bar */
+.status-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 2px rgba(44, 42, 38, .05);
 }
 .status-text {
   font-weight: 600;
@@ -210,16 +245,16 @@ button:disabled { opacity: .45; cursor: not-allowed }
   margin-inline-start: auto;
 }
 .small-btn {
-  min-height: 34px;
-  padding: 4px 12px;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
   font-size: .86rem;
 }
 
 /* Scrollable Shot Log */
 .shot-log {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 6px 10px;
   display: flex;
   align-items: center;
@@ -227,9 +262,11 @@ button:disabled { opacity: .45; cursor: not-allowed }
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
-  min-height: 38px;
+  min-height: 40px;
   max-width: 100%;
   scrollbar-width: thin;
+  scroll-behavior: smooth;
+  box-shadow: 0 1px 2px rgba(44, 42, 38, .04);
 }
 .shot-log-empty {
   font-size: .82rem;
@@ -263,7 +300,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 
 /* Result Card */
 .result-card {
-  background: var(--card);
+  background: var(--surface);
   border: 2px solid var(--line);
   border-radius: 14px;
   padding: 14px;
@@ -271,7 +308,10 @@ button:disabled { opacity: .45; cursor: not-allowed }
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, .06);
 }
+.result-card.is-win { border-color: var(--ok) }
+.result-card.is-lose { border-color: #d99d97 }
 .result-card h2 { margin: 0; font-size: 1.15rem }
 .audit-badge {
   display: inline-block;
@@ -288,7 +328,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 
 /* Panels & Boards */
 .panel {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px;
@@ -296,6 +336,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  box-shadow: 0 1px 3px rgba(44, 42, 38, .05);
 }
 .panel-head h2 { margin: 0; font-size: 1.02rem }
 .hint { margin: 4px 0 0; font-size: .88rem; color: var(--soft) }
@@ -342,7 +383,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 .eval-hint {
   font-size: .82rem;
   font-weight: 600;
-  color: #b45309;
+  color: #92400e;
   background: #fef3c7;
   padding: 2px 8px;
   border-radius: 8px;
@@ -660,7 +701,7 @@ button:disabled { opacity: .45; cursor: not-allowed }
 .app-toast {
   position: fixed;
   margin: 0;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border: 0;
   border-radius: 999px;
   background: var(--ink);
@@ -672,7 +713,10 @@ button:disabled { opacity: .45; cursor: not-allowed }
   z-index: 9999;
   max-width: min(90vw, 22rem);
   text-align: center;
+  opacity: 0;
+  transition: opacity .16s ease;
 }
+.app-toast.is-visible { opacity: 1 }
 .app-toast:not(:popover-open):not(.is-open) { display: none }
 
 dialog {
@@ -682,8 +726,9 @@ dialog {
   overflow: auto;
   border: 0;
   border-radius: 18px;
-  background: var(--card);
+  background: var(--surface);
   padding: 18px;
+  box-shadow: 0 18px 48px rgba(38, 45, 41, .22);
 }
 dialog::backdrop { background: #262d294d }
 dialog h2 { margin: 0; font-size: 1.12rem }
@@ -719,6 +764,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #pastVersions a:active { opacity: .72 }
 #placeBoard { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab }
 #placeBoard:active { cursor: grabbing }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -749,6 +802,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <div id="errorRecoveryBanner" class="error-banner" hidden role="alert">
+      <span id="errorRecoveryText" data-text="errorRecoveryMsg">Something went wrong. You can reload or reset saved settings.</span>
+      <div class="error-banner-actions">
+        <button id="errorResetBtn" type="button" class="small-btn danger-btn" data-text="errorResetBtn">Reset settings</button>
+        <button id="errorReloadBtn" type="button" class="small-btn primary-btn" data-text="errorReloadBtn">Reload</button>
+        <button id="errorDismissBtn" type="button" class="icon-close" aria-label="Close">×</button>
+      </div>
+    </div>
 
     <section class="status-bar" aria-live="polite">
       <div id="statusText" class="status-text">Place Your Fleet</div>
@@ -813,6 +875,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <p id="auditDetail" class="audit-detail"></p>
       <div class="result-actions">
         <button id="rematchBtn" type="button" class="primary-btn" data-text="rematch">Rematch</button>
+        <button id="resultShareBtn" type="button" class="sec-btn">
+          <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg></span>
+          <span class="btn-label" data-text="share">Share</span>
+        </button>
       </div>
     </section>
 
@@ -979,9 +1045,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     </div>
     <div class="share-section">
       <div class="share-grid">
+        <button id="shareNativeBtn" type="button" class="primary-btn full-w" data-text="shareDevice">Share via app</button>
         <button id="shareUrlBtn" type="button" class="sec-btn" data-text="copyPageUrl">Copy page link</button>
         <button id="shareQrBtn" type="button" class="sec-btn" data-text="showQr">QR Code</button>
-        <button id="shareSummaryBtn" type="button" class="primary-btn full-w" data-text="copySummary">Copy battle summary</button>
+        <button id="shareSummaryBtn" type="button" class="sec-btn full-w" data-text="copySummary">Copy battle summary</button>
       </div>
     </div>
   </dialog>
@@ -1056,7 +1123,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1243,7 +1310,11 @@ const messages = {
     "pvpAssistReqSent": "Assist setting request sent…",
     "pvpAssistReqRecv": "Opponent requests Computer Assist: {mode}",
     "pvpAssistAccepted": "Computer Assist set to {mode}",
-    "pvpAssistDeclined": "Assist change declined"
+    "pvpAssistDeclined": "Assist change declined",
+    "shareDevice": "Share via app",
+    "errorRecoveryMsg": "Something went wrong. You can reload or reset saved settings.",
+    "errorResetBtn": "Reset settings",
+    "errorReloadBtn": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1426,7 +1497,11 @@ const messages = {
     "pvpAssistReqSent": "已送出電腦輔助設定請求…",
     "pvpAssistReqRecv": "對手請求調整電腦輔助：{mode}",
     "pvpAssistAccepted": "電腦輔助已設為：{mode}",
-    "pvpAssistDeclined": "對手拒絕調整電腦輔助"
+    "pvpAssistDeclined": "對手拒絕調整電腦輔助",
+    "shareDevice": "分享給好友",
+    "errorRecoveryMsg": "發生未預期的錯誤，可重新載入或重設已儲存設定。",
+    "errorResetBtn": "重設設定",
+    "errorReloadBtn": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1609,7 +1684,11 @@ const messages = {
     "pvpAssistReqSent": "已发送电脑辅助设置请求…",
     "pvpAssistReqRecv": "对手请求调整电脑辅助：{mode}",
     "pvpAssistAccepted": "电脑辅助已设为：{mode}",
-    "pvpAssistDeclined": "对手拒绝调整电脑辅助"
+    "pvpAssistDeclined": "对手拒绝调整电脑辅助",
+    "shareDevice": "分享给好友",
+    "errorRecoveryMsg": "发生未预期的错误，可重新加载或重设已保存设置。",
+    "errorResetBtn": "重设设置",
+    "errorReloadBtn": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -1792,7 +1871,11 @@ const messages = {
     "pvpAssistReqSent": "AIアシスト変更を送信しました…",
     "pvpAssistReqRecv": "相手がAIアシスト変更を要求: {mode}",
     "pvpAssistAccepted": "AIアシストを「{mode}」に変更しました",
-    "pvpAssistDeclined": "AIアシスト変更は拒否されました"
+    "pvpAssistDeclined": "AIアシスト変更は拒否されました",
+    "shareDevice": "アプリで共有",
+    "errorRecoveryMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errorResetBtn": "設定をリセット",
+    "errorReloadBtn": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -1975,7 +2058,11 @@ const messages = {
     "pvpAssistReqSent": "보조 설정 변경 요청을 보냈습니다…",
     "pvpAssistReqRecv": "상대가 컴퓨터 보조 변경 요청: {mode}",
     "pvpAssistAccepted": "컴퓨터 보조 설정: {mode}",
-    "pvpAssistDeclined": "보조 설정 변경이 거절되었습니다"
+    "pvpAssistDeclined": "보조 설정 변경이 거절되었습니다",
+    "shareDevice": "앱으로 공유",
+    "errorRecoveryMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errorResetBtn": "설정 초기화",
+    "errorReloadBtn": "새로고침"
   },
   "es": {
     "name": "Español",
@@ -2158,7 +2245,11 @@ const messages = {
     "pvpAssistReqSent": "Solicitud de asistencia enviada…",
     "pvpAssistReqRecv": "El rival solicita asistencia IA: {mode}",
     "pvpAssistAccepted": "Asistencia IA: {mode}",
-    "pvpAssistDeclined": "Cambio de asistencia rechazado"
+    "pvpAssistDeclined": "Cambio de asistencia rechazado",
+    "shareDevice": "Compartir en app",
+    "errorRecoveryMsg": "Algo salió mal. Puedes recargar o restablecer los ajustes guardados.",
+    "errorResetBtn": "Restablecer ajustes",
+    "errorReloadBtn": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -2341,7 +2432,11 @@ const messages = {
     "pvpAssistReqSent": "Pedido de assistência enviado…",
     "pvpAssistReqRecv": "Oponente pede assistência IA: {mode}",
     "pvpAssistAccepted": "Assistência IA: {mode}",
-    "pvpAssistDeclined": "Alteração de assistência recusada"
+    "pvpAssistDeclined": "Alteração de assistência recusada",
+    "shareDevice": "Compartilhar no app",
+    "errorRecoveryMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações salvas.",
+    "errorResetBtn": "Redefinir ajustes",
+    "errorReloadBtn": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -2524,7 +2619,11 @@ const messages = {
     "pvpAssistReqSent": "Demande d’aide IA envoyée…",
     "pvpAssistReqRecv": "L’adversaire demande l’aide IA : {mode}",
     "pvpAssistAccepted": "Aide IA réglée sur : {mode}",
-    "pvpAssistDeclined": "Changement d’aide refusé"
+    "pvpAssistDeclined": "Changement d’aide refusé",
+    "shareDevice": "Partager via une app",
+    "errorRecoveryMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorResetBtn": "Réinitialiser",
+    "errorReloadBtn": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -2707,7 +2806,11 @@ const messages = {
     "pvpAssistReqSent": "Anfrage für KI-Hilfe gesendet…",
     "pvpAssistReqRecv": "Gegner beantragt KI-Hilfe: {mode}",
     "pvpAssistAccepted": "KI-Hilfe gesetzt auf: {mode}",
-    "pvpAssistDeclined": "Änderung der KI-Hilfe abgelehnt"
+    "pvpAssistDeclined": "Änderung der KI-Hilfe abgelehnt",
+    "shareDevice": "Per App teilen",
+    "errorRecoveryMsg": "Etwas ist schiefgelaufen. Du kannst neu laden oder gespeicherte Einstellungen zurücksetzen.",
+    "errorResetBtn": "Zurücksetzen",
+    "errorReloadBtn": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -2890,7 +2993,11 @@ const messages = {
     "pvpAssistReqSent": "Richiesta assistenza IA inviata…",
     "pvpAssistReqRecv": "L’avversario richiede assistenza IA: {mode}",
     "pvpAssistAccepted": "Assistenza IA: {mode}",
-    "pvpAssistDeclined": "Modifica assistenza rifiutata"
+    "pvpAssistDeclined": "Modifica assistenza rifiutata",
+    "shareDevice": "Condividi tramite app",
+    "errorRecoveryMsg": "Qualcosa è andato storto. Puoi ricaricare o ripristinare le impostazioni salvate.",
+    "errorResetBtn": "Ripristina impostazioni",
+    "errorReloadBtn": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -3073,7 +3180,11 @@ const messages = {
     "pvpAssistReqSent": "Запрос помощи ИИ отправлен…",
     "pvpAssistReqRecv": "Соперник просит помощь ИИ: {mode}",
     "pvpAssistAccepted": "Помощь ИИ: {mode}",
-    "pvpAssistDeclined": "Изменение помощи отклонено"
+    "pvpAssistDeclined": "Изменение помощи отклонено",
+    "shareDevice": "Поделиться",
+    "errorRecoveryMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errorResetBtn": "Сбросить настройки",
+    "errorReloadBtn": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -3256,7 +3367,11 @@ const messages = {
     "pvpAssistReqSent": "YZ desteği isteği gönderildi…",
     "pvpAssistReqRecv": "Rakip YZ desteği istiyor: {mode}",
     "pvpAssistAccepted": "YZ desteği ayarlandı: {mode}",
-    "pvpAssistDeclined": "YZ desteği değişikliği reddedildi"
+    "pvpAssistDeclined": "YZ desteği değişikliği reddedildi",
+    "shareDevice": "Uygulama ile paylaş",
+    "errorRecoveryMsg": "Bir hata oluştu. Sayfayı yeniden yükleyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
+    "errorResetBtn": "Ayarları sıfırla",
+    "errorReloadBtn": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -3439,7 +3554,11 @@ const messages = {
     "pvpAssistReqSent": "تم إرسال طلب مساعدة الذكاء…",
     "pvpAssistReqRecv": "يطلب الخصم مساعدة الذكاء: {mode}",
     "pvpAssistAccepted": "تم ضبط المساعدة: {mode}",
-    "pvpAssistDeclined": "تم رفض تغيير المساعدة"
+    "pvpAssistDeclined": "تم رفض تغيير المساعدة",
+    "shareDevice": "مشاركة عبر تطبيق",
+    "errorRecoveryMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
+    "errorResetBtn": "إعادة ضبط الإعدادات",
+    "errorReloadBtn": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3622,7 +3741,11 @@ const messages = {
     "pvpAssistReqSent": "सहायता अनुरोध भेजा गया…",
     "pvpAssistReqRecv": "विरोधी AI सहायता चाहता है: {mode}",
     "pvpAssistAccepted": "AI सहायता सेट: {mode}",
-    "pvpAssistDeclined": "सहायता बदलाव अस्वीकृत"
+    "pvpAssistDeclined": "सहायता बदलाव अस्वीकृत",
+    "shareDevice": "ऐप से साझा करें",
+    "errorRecoveryMsg": "कुछ गलत हो गया। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
+    "errorResetBtn": "सेटिंग रीसेट करें",
+    "errorReloadBtn": "पुनः लोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -3805,7 +3928,11 @@ const messages = {
     "pvpAssistReqSent": "সহায়তার অনুরোধ পাঠানো হয়েছে…",
     "pvpAssistReqRecv": "প্রতিপক্ষ AI সহায়তা চায়: {mode}",
     "pvpAssistAccepted": "AI সহায়তা: {mode}",
-    "pvpAssistDeclined": "সহায়তা পরিবর্তন প্রত্যাখ্যাত"
+    "pvpAssistDeclined": "সহায়তা পরিবর্তন প্রত্যাখ্যাত",
+    "shareDevice": "অ্যাপে শেয়ার করুন",
+    "errorRecoveryMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিং রিসেট করুন।",
+    "errorResetBtn": "সেটিং রিসেট",
+    "errorReloadBtn": "পুনরায় লোড"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3988,7 +4115,11 @@ const messages = {
     "pvpAssistReqSent": "Permintaan bantuan AI dikirim…",
     "pvpAssistReqRecv": "Lawan meminta bantuan AI: {mode}",
     "pvpAssistAccepted": "Bantuan AI diatur ke: {mode}",
-    "pvpAssistDeclined": "Perubahan bantuan ditolak"
+    "pvpAssistDeclined": "Perubahan bantuan ditolak",
+    "shareDevice": "Bagikan lewat aplikasi",
+    "errorRecoveryMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan tersimpan.",
+    "errorResetBtn": "Reset pengaturan",
+    "errorReloadBtn": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4171,7 +4302,11 @@ const messages = {
     "pvpAssistReqSent": "Đã gửi yêu cầu hỗ trợ AI…",
     "pvpAssistReqRecv": "Đối thủ yêu cầu hỗ trợ AI: {mode}",
     "pvpAssistAccepted": "Hỗ trợ AI đã đặt: {mode}",
-    "pvpAssistDeclined": "Đã từ chối thay đổi hỗ trợ"
+    "pvpAssistDeclined": "Đã từ chối thay đổi hỗ trợ",
+    "shareDevice": "Chia sẻ qua ứng dụng",
+    "errorRecoveryMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
+    "errorResetBtn": "Đặt lại cài đặt",
+    "errorReloadBtn": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -4354,7 +4489,11 @@ const messages = {
     "pvpAssistReqSent": "ส่งคำขอตั้งค่าผู้ช่วย AI แล้ว…",
     "pvpAssistReqRecv": "คู่แข่งขอปรับผู้ช่วย AI: {mode}",
     "pvpAssistAccepted": "ตั้งค่าผู้ช่วย AI เป็น: {mode}",
-    "pvpAssistDeclined": "ปฏิเสธการเปลี่ยนผู้ช่วย AI"
+    "pvpAssistDeclined": "ปฏิเสธการเปลี่ยนผู้ช่วย AI",
+    "shareDevice": "แชร์ผ่านแอป",
+    "errorRecoveryMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "errorResetBtn": "รีเซ็ตการตั้งค่า",
+    "errorReloadBtn": "โหลดใหม่"
   }
 };
 
@@ -7237,9 +7376,92 @@ let count = 0;
 
   const $ = id => document.getElementById(id);
 
+  // Versioned preferences storage (schemaVersion: 1) with legacy key migration & safe fallback
+  const PREFS_KEY = 'bs_prefs';
+  const PREFS_SCHEMA_VERSION = 1;
+  function loadPrefs() {
+    let parsed = null;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && obj.schemaVersion === PREFS_SCHEMA_VERSION) {
+          parsed = obj;
+        }
+      }
+    } catch { parsed = null; }
+    let lang = parsed && typeof parsed.lang === 'string' ? parsed.lang : null;
+    let aiLevel = parsed && Number.isInteger(parsed.aiLevel) && parsed.aiLevel >= 1 && parsed.aiLevel <= 6
+      ? parsed.aiLevel : null;
+    if (!lang) {
+      try {
+        const legacyLang = localStorage.getItem('bs_lang');
+        if (legacyLang) lang = legacyLang;
+      } catch {}
+    }
+    if (aiLevel === null) {
+      try {
+        const legacyLvl = Number(localStorage.getItem('bs_ai_level'));
+        if (Number.isInteger(legacyLvl) && legacyLvl >= 1 && legacyLvl <= 6) aiLevel = legacyLvl;
+      } catch {}
+    }
+    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4 };
+  }
+  const prefs = loadPrefs();
+  function savePrefs(patch) {
+    Object.assign(prefs, patch, { schemaVersion: PREFS_SCHEMA_VERSION });
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {}
+    if (Object.hasOwn(patch, 'lang')) {
+      try {
+        if (patch.lang) localStorage.setItem('bs_lang', patch.lang);
+        else localStorage.removeItem('bs_lang');
+      } catch {}
+    }
+    if (Object.hasOwn(patch, 'aiLevel')) {
+      try { localStorage.setItem('bs_ai_level', String(patch.aiLevel)); } catch {}
+    }
+  }
+  function clearSavedPrefs() {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+    try { localStorage.removeItem('bs_lang'); } catch {}
+    try { localStorage.removeItem('bs_ai_level'); } catch {}
+  }
+
+  // Global error escape hatch (non-intrusive banner with reset & reload actions)
+  let errorBannerShown = false;
+  function showErrorBanner() {
+    if (errorBannerShown) return;
+    const banner = $('errorRecoveryBanner');
+    if (!banner) return;
+    errorBannerShown = true;
+    const txt = $('errorRecoveryText');
+    if (txt) {
+      const msg = (typeof messages !== 'undefined' && messages[currentLang]?.errorRecoveryMsg)
+        || (typeof messages !== 'undefined' && messages.en?.errorRecoveryMsg)
+        || 'Something went wrong. You can reload or reset saved settings.';
+      txt.textContent = msg;
+    }
+    banner.hidden = false;
+  }
+  function shouldIgnoreRuntimeError(reason) {
+    const msg = String(reason?.message || reason || '');
+    const name = String(reason?.name || '');
+    return name === 'AbortError' || msg.includes('ResizeObserver loop');
+  }
+  window.addEventListener('error', event => {
+    if (shouldIgnoreRuntimeError(event.error || event.message)) return;
+    showErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (shouldIgnoreRuntimeError(event.reason)) return;
+    showErrorBanner();
+  });
+
   // Language & I18N
   let currentLang = 'en';
-  const savedLang = (() => { try { return localStorage.getItem('bs_lang'); } catch { return null; } })();
+  const savedLang = prefs.lang;
   const t = (key, vars) => {
     const dict = messages[currentLang] || messages.en;
     let s = dict[key] || messages.en[key] || key;
@@ -7269,11 +7491,11 @@ let count = 0;
     sel.value = savedLang && messages[savedLang] ? savedLang : 'auto';
     sel.addEventListener('change', () => {
       if (sel.value === 'auto') {
-        try { localStorage.removeItem('bs_lang'); } catch {}
+        savePrefs({ lang: null });
         currentLang = detectLanguage(navigator.languages, navigator.language);
       } else {
         currentLang = sel.value;
-        try { localStorage.setItem('bs_lang', currentLang); } catch {}
+        savePrefs({ lang: currentLang });
       }
       applyTranslations();
       renderAll();
@@ -7299,6 +7521,7 @@ let count = 0;
     $('qrClose').setAttribute('aria-label', t('close'));
     $('studyClose').setAttribute('aria-label', t('close'));
     $('ioClose').setAttribute('aria-label', t('close'));
+    if ($('errorDismissBtn')) $('errorDismissBtn').setAttribute('aria-label', t('close'));
     $('language').setAttribute('aria-label', t('language'));
     $('aiLevelSelect').setAttribute('aria-label', t('aiLevel'));
     $('assistSelect').setAttribute('aria-label', t('assistLabel'));
@@ -7309,11 +7532,14 @@ let count = 0;
 
   // Top-layer Anchored Toast (#appToast popover="manual")
   let toastTimer = null;
+  let toastHideTimer = null;
   function showToast(message, anchorEl) {
     const toast = $('appToast');
     if (!toast) return;
     toast.textContent = message;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    toast.classList.remove('is-visible');
     try {
       if (typeof toast.showPopover === 'function') {
         try { toast.hidePopover(); } catch {}
@@ -7343,14 +7569,35 @@ let count = 0;
     top = Math.max(10, Math.min(vh - th - 10, top));
     toast.style.left = Math.round(left) + 'px';
     toast.style.top = Math.round(top) + 'px';
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
 
     toastTimer = setTimeout(() => {
       toastTimer = null;
-      try {
-        if (typeof toast.hidePopover === 'function') toast.hidePopover();
-      } catch {}
-      toast.classList.remove('is-open');
+      toast.classList.remove('is-visible');
+      toastHideTimer = setTimeout(() => {
+        toastHideTimer = null;
+        try {
+          if (typeof toast.hidePopover === 'function') toast.hidePopover();
+        } catch {}
+        toast.classList.remove('is-open');
+      }, 180);
     }, 1800);
+  }
+
+  const CANONICAL_URL = 'https://peterkuo.github.io/battleship/';
+  async function shareWithFallback(payload, anchorEl) {
+    const shareUrl = payload.url || cleanPageUrl();
+    const shareData = { title: payload.title || t('appTitle'), url: shareUrl };
+    if (payload.text) shareData.text = payload.text;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+      }
+    }
+    return copyTextWithToast(shareUrl, anchorEl);
   }
 
   async function copyTextWithToast(text, anchorEl) {
@@ -7441,11 +7688,8 @@ let count = 0;
   let aiTimer = null;
   function clearAiTimer() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
 
-  // Restore saved AI level
-  try {
-    const savedLvl = Number(localStorage.getItem('bs_ai_level'));
-    if (savedLvl >= 1 && savedLvl <= 6) state.aiLevel = savedLvl;
-  } catch {}
+  // Restore saved AI level from versioned prefs
+  if (prefs.aiLevel >= 1 && prefs.aiLevel <= 6) state.aiLevel = prefs.aiLevel;
 
   function shipLabel(id) {
     const map = {
@@ -8643,9 +8887,10 @@ let count = 0;
   }
 
   function cleanPageUrl() {
+    if (location.protocol === 'file:') return CANONICAL_URL;
     const u = new URL(location.href);
-    u.searchParams.delete('room');
-    u.searchParams.delete('puzzle');
+    u.search = '';
+    u.hash = '';
     return u.toString();
   }
 
@@ -9179,6 +9424,13 @@ let count = 0;
       }
     }
     $('resultHeadline').textContent = headline;
+    const isWinOutcome = state.mode === 'study'
+      || (state.mode === 'solo' && state.finishReason !== 'forfeit' && state.winner === 'p1')
+      || (state.mode === 'online' && state.p2pRole !== 'spectator' && state.winner === state.p2pRole);
+    const isLoseOutcome = (state.mode === 'solo' && (state.finishReason === 'forfeit' || state.winner !== 'p1'))
+      || (state.mode === 'online' && state.p2pRole !== 'spectator' && state.winner !== state.p2pRole);
+    card.classList.toggle('is-win', isWinOutcome);
+    card.classList.toggle('is-lose', isLoseOutcome);
 
     const badge = $('auditBadge');
     const detail = $('auditDetail');
@@ -9360,6 +9612,25 @@ let count = 0;
     $('version').textContent = typeof RELEASE !== 'undefined' ? RELEASE : 'v001';
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
+    // Error recovery banner actions
+    if ($('errorResetBtn')) {
+      $('errorResetBtn').addEventListener('click', () => {
+        clearSavedPrefs();
+        location.replace(location.href.split('#')[0]);
+      });
+    }
+    if ($('errorReloadBtn')) {
+      $('errorReloadBtn').addEventListener('click', () => {
+        location.replace(location.href.split('#')[0]);
+      });
+    }
+    if ($('errorDismissBtn')) {
+      $('errorDismissBtn').addEventListener('click', () => {
+        errorBannerShown = false;
+        $('errorRecoveryBanner').hidden = true;
+      });
+    }
+
     // Modes Dialog
     $('modesBtn').addEventListener('click', () => {
       renderStatusAndChrome();
@@ -9476,6 +9747,17 @@ let count = 0;
       renderStatusAndChrome();
       $('shareDialog').showModal();
     });
+    $('shareNativeBtn').addEventListener('click', e => {
+      const headline = state.phase === 'finished' ? ($('resultHeadline').textContent || '') : '';
+      const text = headline ? `${t('appTitle')} — ${headline}` : t('appTitle');
+      shareWithFallback({ title: t('appTitle'), text, url: cleanPageUrl() }, e.currentTarget);
+    });
+    $('resultShareBtn').addEventListener('click', e => {
+      const headline = $('resultHeadline').textContent || '';
+      const verifiedSuffix = state.auditResult?.verified ? ` · ${t('verifiedFair')}` : '';
+      const text = `${t('appTitle')} — ${headline}${verifiedSuffix}`;
+      shareWithFallback({ title: t('appTitle'), text, url: cleanPageUrl() }, e.currentTarget);
+    });
     $('shareUrlBtn').addEventListener('click', e => {
       copyTextWithToast(cleanPageUrl(), e.currentTarget);
     });
@@ -9497,7 +9779,7 @@ let count = 0;
     // AI Level, 2P Assist & Evaluate
     $('aiLevelSelect').addEventListener('change', e => {
       state.aiLevel = Math.max(1, Math.min(6, Number(e.target.value) || 4));
-      try { localStorage.setItem('bs_ai_level', String(state.aiLevel)); } catch {}
+      savePrefs({ aiLevel: state.aiLevel });
     });
     $('assistSelect').addEventListener('change', e => {
       const nextVal = e.target.value;
@@ -9571,9 +9853,21 @@ let count = 0;
       }
     });
     document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (e.key === 'Escape' && !anyDialogOpen && $('errorRecoveryBanner') && !$('errorRecoveryBanner').hidden) {
+        errorBannerShown = false;
+        $('errorRecoveryBanner').hidden = true;
+        return;
+      }
+      if (e.key === '?' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey && !anyDialogOpen) {
+        e.preventDefault();
+        $('helpDialog').showModal();
+        return;
+      }
       if ((e.key === 'r' || e.key === 'R') && isPlaceInteractive() && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const tag = document.activeElement && document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (inField) return;
         if (state.selectedShipId && tryRotateShipInPlace(state.selectedShipId)) renderAll();
         else {
           state.draftDir = state.draftDir === 'H' ? 'V' : 'H';

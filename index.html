@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Anti-Cheat Battleship — Classic 10×10 Battleship with SHA-256 Commit-Reveal zero ship-moving verification, Bayesian AI, Local 2P, and Online P2P with live spectators.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anti-Cheat Battleship">
+  <meta property="og:description" content="Anti-Cheat Battleship — Classic 10×10 Battleship with SHA-256 Commit-Reveal zero ship-moving verification, Bayesian AI, Local 2P, and Online P2P with live spectators.">
   <title>Anti-Cheat Battleship</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -53,6 +56,15 @@
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <div id="errorRecoveryBanner" class="error-banner" hidden role="alert">
+      <span id="errorRecoveryText" data-text="errorRecoveryMsg">Something went wrong. You can reload or reset saved settings.</span>
+      <div class="error-banner-actions">
+        <button id="errorResetBtn" type="button" class="small-btn danger-btn" data-text="errorResetBtn">Reset settings</button>
+        <button id="errorReloadBtn" type="button" class="small-btn primary-btn" data-text="errorReloadBtn">Reload</button>
+        <button id="errorDismissBtn" type="button" class="icon-close" aria-label="Close">×</button>
+      </div>
+    </div>
 
     <section class="status-bar" aria-live="polite">
       <div id="statusText" class="status-text">Place Your Fleet</div>
@@ -117,6 +129,10 @@
       <p id="auditDetail" class="audit-detail"></p>
       <div class="result-actions">
         <button id="rematchBtn" type="button" class="primary-btn" data-text="rematch">Rematch</button>
+        <button id="resultShareBtn" type="button" class="sec-btn">
+          <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg></span>
+          <span class="btn-label" data-text="share">Share</span>
+        </button>
       </div>
     </section>
 
@@ -283,9 +299,10 @@
     </div>
     <div class="share-section">
       <div class="share-grid">
+        <button id="shareNativeBtn" type="button" class="primary-btn full-w" data-text="shareDevice">Share via app</button>
         <button id="shareUrlBtn" type="button" class="sec-btn" data-text="copyPageUrl">Copy page link</button>
         <button id="shareQrBtn" type="button" class="sec-btn" data-text="showQr">QR Code</button>
-        <button id="shareSummaryBtn" type="button" class="primary-btn full-w" data-text="copySummary">Copy battle summary</button>
+        <button id="shareSummaryBtn" type="button" class="sec-btn full-w" data-text="copySummary">Copy battle summary</button>
       </div>
     </div>
   </dialog>

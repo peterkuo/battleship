@@ -182,7 +182,11 @@ const messages = {
     "pvpAssistReqSent": "Assist setting request sent…",
     "pvpAssistReqRecv": "Opponent requests Computer Assist: {mode}",
     "pvpAssistAccepted": "Computer Assist set to {mode}",
-    "pvpAssistDeclined": "Assist change declined"
+    "pvpAssistDeclined": "Assist change declined",
+    "shareDevice": "Share via app",
+    "errorRecoveryMsg": "Something went wrong. You can reload or reset saved settings.",
+    "errorResetBtn": "Reset settings",
+    "errorReloadBtn": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -365,7 +369,11 @@ const messages = {
     "pvpAssistReqSent": "已送出電腦輔助設定請求…",
     "pvpAssistReqRecv": "對手請求調整電腦輔助：{mode}",
     "pvpAssistAccepted": "電腦輔助已設為：{mode}",
-    "pvpAssistDeclined": "對手拒絕調整電腦輔助"
+    "pvpAssistDeclined": "對手拒絕調整電腦輔助",
+    "shareDevice": "分享給好友",
+    "errorRecoveryMsg": "發生未預期的錯誤，可重新載入或重設已儲存設定。",
+    "errorResetBtn": "重設設定",
+    "errorReloadBtn": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -548,7 +556,11 @@ const messages = {
     "pvpAssistReqSent": "已发送电脑辅助设置请求…",
     "pvpAssistReqRecv": "对手请求调整电脑辅助：{mode}",
     "pvpAssistAccepted": "电脑辅助已设为：{mode}",
-    "pvpAssistDeclined": "对手拒绝调整电脑辅助"
+    "pvpAssistDeclined": "对手拒绝调整电脑辅助",
+    "shareDevice": "分享给好友",
+    "errorRecoveryMsg": "发生未预期的错误，可重新加载或重设已保存设置。",
+    "errorResetBtn": "重设设置",
+    "errorReloadBtn": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -731,7 +743,11 @@ const messages = {
     "pvpAssistReqSent": "AIアシスト変更を送信しました…",
     "pvpAssistReqRecv": "相手がAIアシスト変更を要求: {mode}",
     "pvpAssistAccepted": "AIアシストを「{mode}」に変更しました",
-    "pvpAssistDeclined": "AIアシスト変更は拒否されました"
+    "pvpAssistDeclined": "AIアシスト変更は拒否されました",
+    "shareDevice": "アプリで共有",
+    "errorRecoveryMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errorResetBtn": "設定をリセット",
+    "errorReloadBtn": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -914,7 +930,11 @@ const messages = {
     "pvpAssistReqSent": "보조 설정 변경 요청을 보냈습니다…",
     "pvpAssistReqRecv": "상대가 컴퓨터 보조 변경 요청: {mode}",
     "pvpAssistAccepted": "컴퓨터 보조 설정: {mode}",
-    "pvpAssistDeclined": "보조 설정 변경이 거절되었습니다"
+    "pvpAssistDeclined": "보조 설정 변경이 거절되었습니다",
+    "shareDevice": "앱으로 공유",
+    "errorRecoveryMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errorResetBtn": "설정 초기화",
+    "errorReloadBtn": "새로고침"
   },
   "es": {
     "name": "Español",
@@ -1097,7 +1117,11 @@ const messages = {
     "pvpAssistReqSent": "Solicitud de asistencia enviada…",
     "pvpAssistReqRecv": "El rival solicita asistencia IA: {mode}",
     "pvpAssistAccepted": "Asistencia IA: {mode}",
-    "pvpAssistDeclined": "Cambio de asistencia rechazado"
+    "pvpAssistDeclined": "Cambio de asistencia rechazado",
+    "shareDevice": "Compartir en app",
+    "errorRecoveryMsg": "Algo salió mal. Puedes recargar o restablecer los ajustes guardados.",
+    "errorResetBtn": "Restablecer ajustes",
+    "errorReloadBtn": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -1280,7 +1304,11 @@ const messages = {
     "pvpAssistReqSent": "Pedido de assistência enviado…",
     "pvpAssistReqRecv": "Oponente pede assistência IA: {mode}",
     "pvpAssistAccepted": "Assistência IA: {mode}",
-    "pvpAssistDeclined": "Alteração de assistência recusada"
+    "pvpAssistDeclined": "Alteração de assistência recusada",
+    "shareDevice": "Compartilhar no app",
+    "errorRecoveryMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações salvas.",
+    "errorResetBtn": "Redefinir ajustes",
+    "errorReloadBtn": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -1463,7 +1491,11 @@ const messages = {
     "pvpAssistReqSent": "Demande d’aide IA envoyée…",
     "pvpAssistReqRecv": "L’adversaire demande l’aide IA : {mode}",
     "pvpAssistAccepted": "Aide IA réglée sur : {mode}",
-    "pvpAssistDeclined": "Changement d’aide refusé"
+    "pvpAssistDeclined": "Changement d’aide refusé",
+    "shareDevice": "Partager via une app",
+    "errorRecoveryMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorResetBtn": "Réinitialiser",
+    "errorReloadBtn": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -1646,7 +1678,11 @@ const messages = {
     "pvpAssistReqSent": "Anfrage für KI-Hilfe gesendet…",
     "pvpAssistReqRecv": "Gegner beantragt KI-Hilfe: {mode}",
     "pvpAssistAccepted": "KI-Hilfe gesetzt auf: {mode}",
-    "pvpAssistDeclined": "Änderung der KI-Hilfe abgelehnt"
+    "pvpAssistDeclined": "Änderung der KI-Hilfe abgelehnt",
+    "shareDevice": "Per App teilen",
+    "errorRecoveryMsg": "Etwas ist schiefgelaufen. Du kannst neu laden oder gespeicherte Einstellungen zurücksetzen.",
+    "errorResetBtn": "Zurücksetzen",
+    "errorReloadBtn": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -1829,7 +1865,11 @@ const messages = {
     "pvpAssistReqSent": "Richiesta assistenza IA inviata…",
     "pvpAssistReqRecv": "L’avversario richiede assistenza IA: {mode}",
     "pvpAssistAccepted": "Assistenza IA: {mode}",
-    "pvpAssistDeclined": "Modifica assistenza rifiutata"
+    "pvpAssistDeclined": "Modifica assistenza rifiutata",
+    "shareDevice": "Condividi tramite app",
+    "errorRecoveryMsg": "Qualcosa è andato storto. Puoi ricaricare o ripristinare le impostazioni salvate.",
+    "errorResetBtn": "Ripristina impostazioni",
+    "errorReloadBtn": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -2012,7 +2052,11 @@ const messages = {
     "pvpAssistReqSent": "Запрос помощи ИИ отправлен…",
     "pvpAssistReqRecv": "Соперник просит помощь ИИ: {mode}",
     "pvpAssistAccepted": "Помощь ИИ: {mode}",
-    "pvpAssistDeclined": "Изменение помощи отклонено"
+    "pvpAssistDeclined": "Изменение помощи отклонено",
+    "shareDevice": "Поделиться",
+    "errorRecoveryMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errorResetBtn": "Сбросить настройки",
+    "errorReloadBtn": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -2195,7 +2239,11 @@ const messages = {
     "pvpAssistReqSent": "YZ desteği isteği gönderildi…",
     "pvpAssistReqRecv": "Rakip YZ desteği istiyor: {mode}",
     "pvpAssistAccepted": "YZ desteği ayarlandı: {mode}",
-    "pvpAssistDeclined": "YZ desteği değişikliği reddedildi"
+    "pvpAssistDeclined": "YZ desteği değişikliği reddedildi",
+    "shareDevice": "Uygulama ile paylaş",
+    "errorRecoveryMsg": "Bir hata oluştu. Sayfayı yeniden yükleyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
+    "errorResetBtn": "Ayarları sıfırla",
+    "errorReloadBtn": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -2378,7 +2426,11 @@ const messages = {
     "pvpAssistReqSent": "تم إرسال طلب مساعدة الذكاء…",
     "pvpAssistReqRecv": "يطلب الخصم مساعدة الذكاء: {mode}",
     "pvpAssistAccepted": "تم ضبط المساعدة: {mode}",
-    "pvpAssistDeclined": "تم رفض تغيير المساعدة"
+    "pvpAssistDeclined": "تم رفض تغيير المساعدة",
+    "shareDevice": "مشاركة عبر تطبيق",
+    "errorRecoveryMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
+    "errorResetBtn": "إعادة ضبط الإعدادات",
+    "errorReloadBtn": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2561,7 +2613,11 @@ const messages = {
     "pvpAssistReqSent": "सहायता अनुरोध भेजा गया…",
     "pvpAssistReqRecv": "विरोधी AI सहायता चाहता है: {mode}",
     "pvpAssistAccepted": "AI सहायता सेट: {mode}",
-    "pvpAssistDeclined": "सहायता बदलाव अस्वीकृत"
+    "pvpAssistDeclined": "सहायता बदलाव अस्वीकृत",
+    "shareDevice": "ऐप से साझा करें",
+    "errorRecoveryMsg": "कुछ गलत हो गया। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
+    "errorResetBtn": "सेटिंग रीसेट करें",
+    "errorReloadBtn": "पुनः लोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2744,7 +2800,11 @@ const messages = {
     "pvpAssistReqSent": "সহায়তার অনুরোধ পাঠানো হয়েছে…",
     "pvpAssistReqRecv": "প্রতিপক্ষ AI সহায়তা চায়: {mode}",
     "pvpAssistAccepted": "AI সহায়তা: {mode}",
-    "pvpAssistDeclined": "সহায়তা পরিবর্তন প্রত্যাখ্যাত"
+    "pvpAssistDeclined": "সহায়তা পরিবর্তন প্রত্যাখ্যাত",
+    "shareDevice": "অ্যাপে শেয়ার করুন",
+    "errorRecoveryMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিং রিসেট করুন।",
+    "errorResetBtn": "সেটিং রিসেট",
+    "errorReloadBtn": "পুনরায় লোড"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2927,7 +2987,11 @@ const messages = {
     "pvpAssistReqSent": "Permintaan bantuan AI dikirim…",
     "pvpAssistReqRecv": "Lawan meminta bantuan AI: {mode}",
     "pvpAssistAccepted": "Bantuan AI diatur ke: {mode}",
-    "pvpAssistDeclined": "Perubahan bantuan ditolak"
+    "pvpAssistDeclined": "Perubahan bantuan ditolak",
+    "shareDevice": "Bagikan lewat aplikasi",
+    "errorRecoveryMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan tersimpan.",
+    "errorResetBtn": "Reset pengaturan",
+    "errorReloadBtn": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3110,7 +3174,11 @@ const messages = {
     "pvpAssistReqSent": "Đã gửi yêu cầu hỗ trợ AI…",
     "pvpAssistReqRecv": "Đối thủ yêu cầu hỗ trợ AI: {mode}",
     "pvpAssistAccepted": "Hỗ trợ AI đã đặt: {mode}",
-    "pvpAssistDeclined": "Đã từ chối thay đổi hỗ trợ"
+    "pvpAssistDeclined": "Đã từ chối thay đổi hỗ trợ",
+    "shareDevice": "Chia sẻ qua ứng dụng",
+    "errorRecoveryMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
+    "errorResetBtn": "Đặt lại cài đặt",
+    "errorReloadBtn": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -3293,7 +3361,11 @@ const messages = {
     "pvpAssistReqSent": "ส่งคำขอตั้งค่าผู้ช่วย AI แล้ว…",
     "pvpAssistReqRecv": "คู่แข่งขอปรับผู้ช่วย AI: {mode}",
     "pvpAssistAccepted": "ตั้งค่าผู้ช่วย AI เป็น: {mode}",
-    "pvpAssistDeclined": "ปฏิเสธการเปลี่ยนผู้ช่วย AI"
+    "pvpAssistDeclined": "ปฏิเสธการเปลี่ยนผู้ช่วย AI",
+    "shareDevice": "แชร์ผ่านแอป",
+    "errorRecoveryMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "errorResetBtn": "รีเซ็ตการตั้งค่า",
+    "errorReloadBtn": "โหลดใหม่"
   }
 };
 

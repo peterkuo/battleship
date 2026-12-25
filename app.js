@@ -15,9 +15,92 @@ let count = 0;
 
   const $ = id => document.getElementById(id);
 
+  // Versioned preferences storage (schemaVersion: 1) with legacy key migration & safe fallback
+  const PREFS_KEY = 'bs_prefs';
+  const PREFS_SCHEMA_VERSION = 1;
+  function loadPrefs() {
+    let parsed = null;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && obj.schemaVersion === PREFS_SCHEMA_VERSION) {
+          parsed = obj;
+        }
+      }
+    } catch { parsed = null; }
+    let lang = parsed && typeof parsed.lang === 'string' ? parsed.lang : null;
+    let aiLevel = parsed && Number.isInteger(parsed.aiLevel) && parsed.aiLevel >= 1 && parsed.aiLevel <= 6
+      ? parsed.aiLevel : null;
+    if (!lang) {
+      try {
+        const legacyLang = localStorage.getItem('bs_lang');
+        if (legacyLang) lang = legacyLang;
+      } catch {}
+    }
+    if (aiLevel === null) {
+      try {
+        const legacyLvl = Number(localStorage.getItem('bs_ai_level'));
+        if (Number.isInteger(legacyLvl) && legacyLvl >= 1 && legacyLvl <= 6) aiLevel = legacyLvl;
+      } catch {}
+    }
+    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4 };
+  }
+  const prefs = loadPrefs();
+  function savePrefs(patch) {
+    Object.assign(prefs, patch, { schemaVersion: PREFS_SCHEMA_VERSION });
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {}
+    if (Object.hasOwn(patch, 'lang')) {
+      try {
+        if (patch.lang) localStorage.setItem('bs_lang', patch.lang);
+        else localStorage.removeItem('bs_lang');
+      } catch {}
+    }
+    if (Object.hasOwn(patch, 'aiLevel')) {
+      try { localStorage.setItem('bs_ai_level', String(patch.aiLevel)); } catch {}
+    }
+  }
+  function clearSavedPrefs() {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+    try { localStorage.removeItem('bs_lang'); } catch {}
+    try { localStorage.removeItem('bs_ai_level'); } catch {}
+  }
+
+  // Global error escape hatch (non-intrusive banner with reset & reload actions)
+  let errorBannerShown = false;
+  function showErrorBanner() {
+    if (errorBannerShown) return;
+    const banner = $('errorRecoveryBanner');
+    if (!banner) return;
+    errorBannerShown = true;
+    const txt = $('errorRecoveryText');
+    if (txt) {
+      const msg = (typeof messages !== 'undefined' && messages[currentLang]?.errorRecoveryMsg)
+        || (typeof messages !== 'undefined' && messages.en?.errorRecoveryMsg)
+        || 'Something went wrong. You can reload or reset saved settings.';
+      txt.textContent = msg;
+    }
+    banner.hidden = false;
+  }
+  function shouldIgnoreRuntimeError(reason) {
+    const msg = String(reason?.message || reason || '');
+    const name = String(reason?.name || '');
+    return name === 'AbortError' || msg.includes('ResizeObserver loop');
+  }
+  window.addEventListener('error', event => {
+    if (shouldIgnoreRuntimeError(event.error || event.message)) return;
+    showErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (shouldIgnoreRuntimeError(event.reason)) return;
+    showErrorBanner();
+  });
+
   // Language & I18N
   let currentLang = 'en';
-  const savedLang = (() => { try { return localStorage.getItem('bs_lang'); } catch { return null; } })();
+  const savedLang = prefs.lang;
   const t = (key, vars) => {
     const dict = messages[currentLang] || messages.en;
     let s = dict[key] || messages.en[key] || key;
@@ -47,11 +130,11 @@ let count = 0;
     sel.value = savedLang && messages[savedLang] ? savedLang : 'auto';
     sel.addEventListener('change', () => {
       if (sel.value === 'auto') {
-        try { localStorage.removeItem('bs_lang'); } catch {}
+        savePrefs({ lang: null });
         currentLang = detectLanguage(navigator.languages, navigator.language);
       } else {
         currentLang = sel.value;
-        try { localStorage.setItem('bs_lang', currentLang); } catch {}
+        savePrefs({ lang: currentLang });
       }
       applyTranslations();
       renderAll();
@@ -77,6 +160,7 @@ let count = 0;
     $('qrClose').setAttribute('aria-label', t('close'));
     $('studyClose').setAttribute('aria-label', t('close'));
     $('ioClose').setAttribute('aria-label', t('close'));
+    if ($('errorDismissBtn')) $('errorDismissBtn').setAttribute('aria-label', t('close'));
     $('language').setAttribute('aria-label', t('language'));
     $('aiLevelSelect').setAttribute('aria-label', t('aiLevel'));
     $('assistSelect').setAttribute('aria-label', t('assistLabel'));
@@ -87,11 +171,14 @@ let count = 0;
 
   // Top-layer Anchored Toast (#appToast popover="manual")
   let toastTimer = null;
+  let toastHideTimer = null;
   function showToast(message, anchorEl) {
     const toast = $('appToast');
     if (!toast) return;
     toast.textContent = message;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    toast.classList.remove('is-visible');
     try {
       if (typeof toast.showPopover === 'function') {
         try { toast.hidePopover(); } catch {}
@@ -121,14 +208,35 @@ let count = 0;
     top = Math.max(10, Math.min(vh - th - 10, top));
     toast.style.left = Math.round(left) + 'px';
     toast.style.top = Math.round(top) + 'px';
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
 
     toastTimer = setTimeout(() => {
       toastTimer = null;
-      try {
-        if (typeof toast.hidePopover === 'function') toast.hidePopover();
-      } catch {}
-      toast.classList.remove('is-open');
+      toast.classList.remove('is-visible');
+      toastHideTimer = setTimeout(() => {
+        toastHideTimer = null;
+        try {
+          if (typeof toast.hidePopover === 'function') toast.hidePopover();
+        } catch {}
+        toast.classList.remove('is-open');
+      }, 180);
     }, 1800);
+  }
+
+  const CANONICAL_URL = 'https://peterkuo.github.io/battleship/';
+  async function shareWithFallback(payload, anchorEl) {
+    const shareUrl = payload.url || cleanPageUrl();
+    const shareData = { title: payload.title || t('appTitle'), url: shareUrl };
+    if (payload.text) shareData.text = payload.text;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+      }
+    }
+    return copyTextWithToast(shareUrl, anchorEl);
   }
 
   async function copyTextWithToast(text, anchorEl) {
@@ -219,11 +327,8 @@ let count = 0;
   let aiTimer = null;
   function clearAiTimer() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
 
-  // Restore saved AI level
-  try {
-    const savedLvl = Number(localStorage.getItem('bs_ai_level'));
-    if (savedLvl >= 1 && savedLvl <= 6) state.aiLevel = savedLvl;
-  } catch {}
+  // Restore saved AI level from versioned prefs
+  if (prefs.aiLevel >= 1 && prefs.aiLevel <= 6) state.aiLevel = prefs.aiLevel;
 
   function shipLabel(id) {
     const map = {
@@ -1421,9 +1526,10 @@ let count = 0;
   }
 
   function cleanPageUrl() {
+    if (location.protocol === 'file:') return CANONICAL_URL;
     const u = new URL(location.href);
-    u.searchParams.delete('room');
-    u.searchParams.delete('puzzle');
+    u.search = '';
+    u.hash = '';
     return u.toString();
   }
 
@@ -1957,6 +2063,13 @@ let count = 0;
       }
     }
     $('resultHeadline').textContent = headline;
+    const isWinOutcome = state.mode === 'study'
+      || (state.mode === 'solo' && state.finishReason !== 'forfeit' && state.winner === 'p1')
+      || (state.mode === 'online' && state.p2pRole !== 'spectator' && state.winner === state.p2pRole);
+    const isLoseOutcome = (state.mode === 'solo' && (state.finishReason === 'forfeit' || state.winner !== 'p1'))
+      || (state.mode === 'online' && state.p2pRole !== 'spectator' && state.winner !== state.p2pRole);
+    card.classList.toggle('is-win', isWinOutcome);
+    card.classList.toggle('is-lose', isLoseOutcome);
 
     const badge = $('auditBadge');
     const detail = $('auditDetail');
@@ -2138,6 +2251,25 @@ let count = 0;
     $('version').textContent = typeof RELEASE !== 'undefined' ? RELEASE : 'v001';
     $('help').addEventListener('click', () => $('helpDialog').showModal());
 
+    // Error recovery banner actions
+    if ($('errorResetBtn')) {
+      $('errorResetBtn').addEventListener('click', () => {
+        clearSavedPrefs();
+        location.replace(location.href.split('#')[0]);
+      });
+    }
+    if ($('errorReloadBtn')) {
+      $('errorReloadBtn').addEventListener('click', () => {
+        location.replace(location.href.split('#')[0]);
+      });
+    }
+    if ($('errorDismissBtn')) {
+      $('errorDismissBtn').addEventListener('click', () => {
+        errorBannerShown = false;
+        $('errorRecoveryBanner').hidden = true;
+      });
+    }
+
     // Modes Dialog
     $('modesBtn').addEventListener('click', () => {
       renderStatusAndChrome();
@@ -2254,6 +2386,17 @@ let count = 0;
       renderStatusAndChrome();
       $('shareDialog').showModal();
     });
+    $('shareNativeBtn').addEventListener('click', e => {
+      const headline = state.phase === 'finished' ? ($('resultHeadline').textContent || '') : '';
+      const text = headline ? `${t('appTitle')} — ${headline}` : t('appTitle');
+      shareWithFallback({ title: t('appTitle'), text, url: cleanPageUrl() }, e.currentTarget);
+    });
+    $('resultShareBtn').addEventListener('click', e => {
+      const headline = $('resultHeadline').textContent || '';
+      const verifiedSuffix = state.auditResult?.verified ? ` · ${t('verifiedFair')}` : '';
+      const text = `${t('appTitle')} — ${headline}${verifiedSuffix}`;
+      shareWithFallback({ title: t('appTitle'), text, url: cleanPageUrl() }, e.currentTarget);
+    });
     $('shareUrlBtn').addEventListener('click', e => {
       copyTextWithToast(cleanPageUrl(), e.currentTarget);
     });
@@ -2275,7 +2418,7 @@ let count = 0;
     // AI Level, 2P Assist & Evaluate
     $('aiLevelSelect').addEventListener('change', e => {
       state.aiLevel = Math.max(1, Math.min(6, Number(e.target.value) || 4));
-      try { localStorage.setItem('bs_ai_level', String(state.aiLevel)); } catch {}
+      savePrefs({ aiLevel: state.aiLevel });
     });
     $('assistSelect').addEventListener('change', e => {
       const nextVal = e.target.value;
@@ -2349,9 +2492,21 @@ let count = 0;
       }
     });
     document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      if (e.key === 'Escape' && !anyDialogOpen && $('errorRecoveryBanner') && !$('errorRecoveryBanner').hidden) {
+        errorBannerShown = false;
+        $('errorRecoveryBanner').hidden = true;
+        return;
+      }
+      if (e.key === '?' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey && !anyDialogOpen) {
+        e.preventDefault();
+        $('helpDialog').showModal();
+        return;
+      }
       if ((e.key === 'r' || e.key === 'R') && isPlaceInteractive() && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const tag = document.activeElement && document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (inField) return;
         if (state.selectedShipId && tryRotateShipInPlace(state.selectedShipId)) renderAll();
         else {
           state.draftDir = state.draftDir === 'H' ? 'V' : 'H';
