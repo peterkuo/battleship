@@ -2,10 +2,16 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v002）
+## 目前狀態（v003）
 - **授權**：MIT（純 JS 貝氏機率密度熱圖引擎，單一輕量版即達最佳資訊理論水準）。
 - **正式站**：`https://peterkuo.github.io/battleship/`（Repo：`peterkuo/battleship`）。
-- **R2 規範升級摘要（2026-12-25，對齊 `webapp-kit` `d6540e5`）**：
+- **v003 評審團 Top 3 修繕摘要（2026-12-26，依 `docs/REVIEW.md`）**：
+  - **防誤觸保護（R099）**：戰鬥階段點擊 `#newGameBtn`（新一局）與 `#forfeitBtn`（認輸）改為 3 秒內兩段確認（亮起警告樣式並切換 `confirmNewGame` / `confirmForfeit` 18 語系提示，開火／切模式／終局自動取消）；擺陣操作列 `.place-actions` 將危險鍵 `#clearBtn` 改為低調幽靈鍵並移至最左側，與右側主 CTA `#lockBtn` 拉開視覺距離。
+  - **首屏 1 秒可用與降噪**：單人開局與 `resetSolo()` 預設預擺一組隨機合法艦隊（`E.generateRandomFleet()`），進站即可拖曳微調或一鍵點「鎖定艦隊」開戰；`#commitBadge` 改為僅在 `online` 連線對戰顯示（單人／同機／練習隱藏 8 碼雜湊徽章，終局仍完整顯示密碼學驗證結果）；頂列 `.version-line` 補回純文字 `by TaiOne`。
+  - **手機戰鬥單手熱區重排（R100）**：於 `< 760px` 新增 `#mobileBoardTabs`（`Enemy Radar` ⇄ `Your Fleet` 44px+ 頁籤與剩餘艦數徽章），預設單盤呈現敵方雷達於拇指操作區、不需上下捲動，且在 AI／對手命中我方時於我方艦隊頁籤給予紅光脈衝提示（尊重 `prefers-reduced-motion`）；桌機維持雙盤並排。
+  - **結算分享增強**：`#resultShareBtn` 分享文案附帶命中／總砲數統計 `(hits/shots)`；同步補齊 18 語系 `confirmNewGame` 與 `confirmForfeit`，並重建 `offline.html`。
+  - **驗證結果**：`node --test tools/verify.mjs tests/battleship.test.mjs` **27/27 PASS**、`stability-lint battleship` **0 error / 0 warn**、`stability-smoke battleship` **5/5 gates PASS**。
+- **R2 規範升級摘要（v002，2026-12-25，對齊 `webapp-kit` `d6540e5`）**：
   - 四層 `docs/KNOWLEDGE.md`（保留既有三項專案憲法與關鍵決策，補齊技術真相與踩坑）。
   - 防禦性前端：偏好設定改版為 `bs_prefs`（`schemaVersion: 1`、全 `try/catch`、損毀 JSON 降級＋相容遷移舊鍵），加入全域 `window.onerror` / `unhandledrejection` 逃生橫幅（重設設定／重新載入／關閉）。
   - 系列一致與 UI 打磨：補齊 `--surface`、`--radius: 12px`、`--tap-min: 44px` 與 `@media (prefers-reduced-motion: reduce)`；修正 WCAG AA 對比度（`--soft: #595348`、`eval-hint: #92400e`）；主要互動與頂列／關閉鈕升至 ≥ 44×44px；補齊 Open Graph（`og:type`、`og:title`、`og:description`）；支援 `?` 開說明與 `Esc` 關閉錯誤橫幅／彈窗；細部卡片陰影、Hover 與結果卡勝負框線打磨；Toast 柔順淡入淡出（1.8s 不擠動版面）。

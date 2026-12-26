@@ -186,7 +186,9 @@ const messages = {
     "shareDevice": "Share via app",
     "errorRecoveryMsg": "Something went wrong. You can reload or reset saved settings.",
     "errorResetBtn": "Reset settings",
-    "errorReloadBtn": "Reload"
+    "errorReloadBtn": "Reload",
+    "confirmNewGame": "Confirm New?",
+    "confirmForfeit": "Confirm Forfeit?"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -373,7 +375,9 @@ const messages = {
     "shareDevice": "分享給好友",
     "errorRecoveryMsg": "發生未預期的錯誤，可重新載入或重設已儲存設定。",
     "errorResetBtn": "重設設定",
-    "errorReloadBtn": "重新載入"
+    "errorReloadBtn": "重新載入",
+    "confirmNewGame": "確定重開？",
+    "confirmForfeit": "確定認輸？"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -560,7 +564,9 @@ const messages = {
     "shareDevice": "分享给好友",
     "errorRecoveryMsg": "发生未预期的错误，可重新加载或重设已保存设置。",
     "errorResetBtn": "重设设置",
-    "errorReloadBtn": "重新加载"
+    "errorReloadBtn": "重新加载",
+    "confirmNewGame": "确定重开？",
+    "confirmForfeit": "确定认输？"
   },
   "ja": {
     "name": "日本語",
@@ -747,7 +753,9 @@ const messages = {
     "shareDevice": "アプリで共有",
     "errorRecoveryMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
     "errorResetBtn": "設定をリセット",
-    "errorReloadBtn": "再読み込み"
+    "errorReloadBtn": "再読み込み",
+    "confirmNewGame": "本当にやり直す？",
+    "confirmForfeit": "本当に投了？"
   },
   "ko": {
     "name": "한국어",
@@ -934,7 +942,9 @@ const messages = {
     "shareDevice": "앱으로 공유",
     "errorRecoveryMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
     "errorResetBtn": "설정 초기화",
-    "errorReloadBtn": "새로고침"
+    "errorReloadBtn": "새로고침",
+    "confirmNewGame": "정말 새 게임?",
+    "confirmForfeit": "정말 기권?"
   },
   "es": {
     "name": "Español",
@@ -1121,7 +1131,9 @@ const messages = {
     "shareDevice": "Compartir en app",
     "errorRecoveryMsg": "Algo salió mal. Puedes recargar o restablecer los ajustes guardados.",
     "errorResetBtn": "Restablecer ajustes",
-    "errorReloadBtn": "Recargar"
+    "errorReloadBtn": "Recargar",
+    "confirmNewGame": "¿Reiniciar?",
+    "confirmForfeit": "¿Rendirse?"
   },
   "pt": {
     "name": "Português",
@@ -1308,7 +1320,9 @@ const messages = {
     "shareDevice": "Compartilhar no app",
     "errorRecoveryMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações salvas.",
     "errorResetBtn": "Redefinir ajustes",
-    "errorReloadBtn": "Recarregar"
+    "errorReloadBtn": "Recarregar",
+    "confirmNewGame": "Confirmar novo?",
+    "confirmForfeit": "Confirmar desistir?"
   },
   "fr": {
     "name": "Français",
@@ -1495,7 +1509,9 @@ const messages = {
     "shareDevice": "Partager via une app",
     "errorRecoveryMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
     "errorResetBtn": "Réinitialiser",
-    "errorReloadBtn": "Recharger"
+    "errorReloadBtn": "Recharger",
+    "confirmNewGame": "Nouvelle partie ?",
+    "confirmForfeit": "Abandonner ?"
   },
   "de": {
     "name": "Deutsch",
@@ -1682,7 +1698,9 @@ const messages = {
     "shareDevice": "Per App teilen",
     "errorRecoveryMsg": "Etwas ist schiefgelaufen. Du kannst neu laden oder gespeicherte Einstellungen zurücksetzen.",
     "errorResetBtn": "Zurücksetzen",
-    "errorReloadBtn": "Neu laden"
+    "errorReloadBtn": "Neu laden",
+    "confirmNewGame": "Wirklich neu?",
+    "confirmForfeit": "Wirklich aufgeben?"
   },
   "it": {
     "name": "Italiano",
@@ -1869,7 +1887,9 @@ const messages = {
     "shareDevice": "Condividi tramite app",
     "errorRecoveryMsg": "Qualcosa è andato storto. Puoi ricaricare o ripristinare le impostazioni salvate.",
     "errorResetBtn": "Ripristina impostazioni",
-    "errorReloadBtn": "Ricarica"
+    "errorReloadBtn": "Ricarica",
+    "confirmNewGame": "Nuova partita?",
+    "confirmForfeit": "Conferma resa?"
   },
   "ru": {
     "name": "Русский",
@@ -2056,7 +2076,9 @@ const messages = {
     "shareDevice": "Поделиться",
     "errorRecoveryMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
     "errorResetBtn": "Сбросить настройки",
-    "errorReloadBtn": "Перезагрузить"
+    "errorReloadBtn": "Перезагрузить",
+    "confirmNewGame": "Точно заново?",
+    "confirmForfeit": "Точно сдаться?"
   },
   "tr": {
     "name": "Türkçe",
@@ -2243,7 +2265,9 @@ const messages = {
     "shareDevice": "Uygulama ile paylaş",
     "errorRecoveryMsg": "Bir hata oluştu. Sayfayı yeniden yükleyebilir veya kayıtlı ayarları sıfırlayabilirsiniz.",
     "errorResetBtn": "Ayarları sıfırla",
-    "errorReloadBtn": "Yeniden yükle"
+    "errorReloadBtn": "Yeniden yükle",
+    "confirmNewGame": "Yeni oyun?",
+    "confirmForfeit": "Teslim ol?"
   },
   "ar": {
     "name": "العربية",
@@ -2430,7 +2454,9 @@ const messages = {
     "shareDevice": "مشاركة عبر تطبيق",
     "errorRecoveryMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
     "errorResetBtn": "إعادة ضبط الإعدادات",
-    "errorReloadBtn": "إعادة التحميل"
+    "errorReloadBtn": "إعادة التحميل",
+    "confirmNewGame": "تأكيد لعبة جديدة؟",
+    "confirmForfeit": "تأكيد الانسحاب؟"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2617,7 +2643,9 @@ const messages = {
     "shareDevice": "ऐप से साझा करें",
     "errorRecoveryMsg": "कुछ गलत हो गया। आप पुनः लोड कर सकते हैं या सहेजी गई सेटिंग रीसेट कर सकते हैं।",
     "errorResetBtn": "सेटिंग रीसेट करें",
-    "errorReloadBtn": "पुनः लोड करें"
+    "errorReloadBtn": "पुनः लोड करें",
+    "confirmNewGame": "नया खेल शुरू करें?",
+    "confirmForfeit": "हार मानें?"
   },
   "bn": {
     "name": "বাংলা",
@@ -2804,7 +2832,9 @@ const messages = {
     "shareDevice": "অ্যাপে শেয়ার করুন",
     "errorRecoveryMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। পুনরায় লোড করুন বা সংরক্ষিত সেটিং রিসেট করুন।",
     "errorResetBtn": "সেটিং রিসেট",
-    "errorReloadBtn": "পুনরায় লোড"
+    "errorReloadBtn": "পুনরায় লোড",
+    "confirmNewGame": "নতুন খেলা নিশ্চিত?",
+    "confirmForfeit": "হার মানবেন?"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2991,7 +3021,9 @@ const messages = {
     "shareDevice": "Bagikan lewat aplikasi",
     "errorRecoveryMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan tersimpan.",
     "errorResetBtn": "Reset pengaturan",
-    "errorReloadBtn": "Muat ulang"
+    "errorReloadBtn": "Muat ulang",
+    "confirmNewGame": "Yakin mulai baru?",
+    "confirmForfeit": "Yakin menyerah?"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3178,7 +3210,9 @@ const messages = {
     "shareDevice": "Chia sẻ qua ứng dụng",
     "errorRecoveryMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt đã lưu.",
     "errorResetBtn": "Đặt lại cài đặt",
-    "errorReloadBtn": "Tải lại"
+    "errorReloadBtn": "Tải lại",
+    "confirmNewGame": "Chơi ván mới?",
+    "confirmForfeit": "Chắc chắn đầu hàng?"
   },
   "th": {
     "name": "ไทย",
@@ -3365,7 +3399,9 @@ const messages = {
     "shareDevice": "แชร์ผ่านแอป",
     "errorRecoveryMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
     "errorResetBtn": "รีเซ็ตการตั้งค่า",
-    "errorReloadBtn": "โหลดใหม่"
+    "errorReloadBtn": "โหลดใหม่",
+    "confirmNewGame": "เริ่มเกมใหม่?",
+    "confirmForfeit": "ยืนยันยอมแพ้?"
   }
 };
 

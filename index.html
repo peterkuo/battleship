@@ -34,7 +34,7 @@
       <div class="title-group">
         <strong id="appTitle" data-text="appTitle">Anti-Cheat Battleship</strong>
         <span id="modeBadge" class="mode-badge"></span>
-        <span class="version-line" dir="ltr"><small id="version"></small></span>
+        <span class="version-line" dir="ltr"><small id="version"></small> · by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="aiLevelSelect" aria-label="AI Level">
@@ -148,9 +148,9 @@
         <div class="dock-wrap">
           <div id="shipPalette" class="ship-palette"></div>
           <div class="place-actions">
+            <button id="clearBtn" type="button" class="ghost-btn" data-text="clear">Clear</button>
             <button id="rotateBtn" type="button" class="sec-btn"></button>
             <button id="randomBtn" type="button" class="sec-btn" data-text="randomFleet">Random Fleet</button>
-            <button id="clearBtn" type="button" class="sec-btn" data-text="clear">Clear</button>
             <button id="lockBtn" type="button" class="primary-btn" disabled data-text="lockFleet">Lock Fleet</button>
           </div>
         </div>
@@ -158,8 +158,18 @@
     </section>
 
     <section id="battlePanel" class="panel" hidden>
-      <div id="boardsGrid" class="boards-grid">
-        <div class="board-card">
+      <div id="mobileBoardTabs" class="mobile-board-tabs" role="tablist" aria-label="Battle boards">
+        <button id="tabRadarBtn" type="button" class="board-tab is-active" role="tab" aria-selected="true">
+          <span id="tabRadarLabel" data-text="enemyRadar">Enemy Radar</span>
+          <span id="tabRadarCount" class="tab-badge">5/5</span>
+        </button>
+        <button id="tabOwnBtn" type="button" class="board-tab" role="tab" aria-selected="false">
+          <span id="tabOwnLabel" data-text="yourFleet">Your Fleet</span>
+          <span id="tabOwnCount" class="tab-badge">5/5</span>
+        </button>
+      </div>
+      <div id="boardsGrid" class="boards-grid" data-mobile-view="radar">
+        <div id="radarBoardCard" class="board-card">
           <div class="board-head">
             <h2 id="radarTitle" data-text="enemyRadar">Enemy Radar</h2>
             <span id="evalHint" class="eval-hint" hidden></span>

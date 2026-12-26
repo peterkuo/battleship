@@ -167,6 +167,7 @@ let count = 0;
     $('quickShareBtn').setAttribute('aria-label', t('share'));
     $('quickShareBtn').setAttribute('title', t('share'));
     $('shotLog').setAttribute('aria-label', t('shotLogLabel'));
+    syncConfirmButtons();
   }
 
   // Top-layer Anchored Toast (#appToast popover="manual")
@@ -271,10 +272,11 @@ let count = 0;
     aiLevel: 4,
     assistMode: 'off', // 'off' | 'both' | 'p1' | 'p2'
     showEval: false,
-    // Placement state
-    draftShips: [],
+    // Placement state (pre-populated with a valid random fleet for instant Solo start)
+    draftShips: E.generateRandomFleet(),
     selectedShipId: 'carrier',
     draftDir: 'H',
+    mobileView: 'radar', // 'radar' | 'own' on mobile (< 760px)
     // Study & Custom Setup state
     studyIndex: 0,
     studyCustom: null, // null | { title, desc, ships, shots, bestShots }
@@ -326,6 +328,54 @@ let count = 0;
 
   let aiTimer = null;
   function clearAiTimer() { if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; } }
+
+  // 2-step confirmation for destructive mid-game actions (New Game / Forfeit)
+  let confirmPending = null; // null | { kind: 'newGame'|'forfeit', timer }
+  function syncConfirmButtons() {
+    const newBtn = $('newGameBtn');
+    const forfBtn = $('forfeitBtn');
+    if (newBtn) {
+      const active = confirmPending?.kind === 'newGame';
+      newBtn.classList.toggle('is-confirming', active);
+      const lbl = newBtn.querySelector('.btn-label');
+      if (lbl) lbl.textContent = active ? t('confirmNewGame') : t('newGame');
+    }
+    if (forfBtn) {
+      const active = confirmPending?.kind === 'forfeit';
+      forfBtn.classList.toggle('is-confirming', active);
+      const lbl = forfBtn.querySelector('.btn-label');
+      if (lbl) lbl.textContent = active ? t('confirmForfeit') : t('forfeit');
+    }
+  }
+  function clearConfirmPending() {
+    if (!confirmPending) return;
+    clearTimeout(confirmPending.timer);
+    confirmPending = null;
+    syncConfirmButtons();
+  }
+  function armConfirm(kind) {
+    clearConfirmPending();
+    const timer = setTimeout(() => {
+      confirmPending = null;
+      syncConfirmButtons();
+    }, 3000);
+    confirmPending = { kind, timer };
+    syncConfirmButtons();
+  }
+
+  let ownHitPulseTimer = null;
+  function pulseOwnFleetTab() {
+    const tab = $('tabOwnBtn');
+    if (!tab) return;
+    tab.classList.remove('is-hit-pulse');
+    void tab.offsetWidth;
+    tab.classList.add('is-hit-pulse');
+    if (ownHitPulseTimer) clearTimeout(ownHitPulseTimer);
+    ownHitPulseTimer = setTimeout(() => {
+      ownHitPulseTimer = null;
+      tab.classList.remove('is-hit-pulse');
+    }, 1350);
+  }
 
   // Restore saved AI level from versioned prefs
   if (prefs.aiLevel >= 1 && prefs.aiLevel <= 6) state.aiLevel = prefs.aiLevel;
@@ -499,13 +549,15 @@ let count = 0;
 
   function resetSolo() {
     clearAiTimer();
+    clearConfirmPending();
     closeP2P();
     state.mode = 'solo';
     state.phase = 'placement';
+    state.mobileView = 'radar';
     state.roomCode = 'SOLO';
     state.matchId = E.generateMatchId();
     state.turn = 'p1';
-    state.draftShips = [];
+    state.draftShips = E.generateRandomFleet();
     state.selectedShipId = 'carrier';
     state.draftDir = 'H';
     state.p1Board = null;
@@ -526,9 +578,11 @@ let count = 0;
 
   function resetLocal() {
     clearAiTimer();
+    clearConfirmPending();
     closeP2P();
     state.mode = 'local';
     state.phase = 'placement';
+    state.mobileView = 'radar';
     state.localPlacing = 'p1';
     state.roomCode = 'LOCAL';
     state.matchId = E.generateMatchId();
@@ -554,7 +608,9 @@ let count = 0;
 
   function resetOnlineRound(newMatchId) {
     clearAiTimer();
+    clearConfirmPending();
     state.phase = 'placement';
+    state.mobileView = 'radar';
     state.matchId = newMatchId || E.generateMatchId();
     state.turn = 'host';
     state.draftShips = [];
@@ -838,6 +894,7 @@ let count = 0;
 
       state.phase = 'battle';
       state.turn = 'p1';
+      state.mobileView = 'radar';
       clearHistoryStacks();
       count = 1;
       renderAll();
@@ -898,6 +955,7 @@ let count = 0;
   // Firing logic
   function handleRadarTap(r, c) {
     if (state.phase !== 'battle' || state.shieldNext) return;
+    clearConfirmPending();
 
     if (state.mode === 'study') {
       const p = state.studyIndex >= 0 ? CL.PUZZLES[state.studyIndex] : null;
@@ -989,6 +1047,7 @@ let count = 0;
     if (!res.valid) return;
     state.oppShotsFired.push(res);
     state.shotHistory.push({ shooter: 'ai', ...res });
+    if (res.hit) pulseOwnFleetTab();
     if (res.allSunk) {
       finishSolo('ai', 'all_sunk');
       return;
@@ -1185,6 +1244,7 @@ let count = 0;
 
   function finishSolo(winner, reason) {
     clearAiTimer();
+    clearConfirmPending();
     state.phase = 'finished';
     state.winner = winner;
     state.finishReason = reason;
@@ -1203,6 +1263,7 @@ let count = 0;
   }
 
   function finishLocal(winner, reason) {
+    clearConfirmPending();
     state.phase = 'finished';
     state.winner = winner;
     state.finishReason = reason;
@@ -1233,6 +1294,7 @@ let count = 0;
   }
 
   function finishOnline(winner, reason, sendReveal = true) {
+    clearConfirmPending();
     state.phase = 'finished';
     state.winner = winner;
     state.finishReason = reason;
@@ -1351,6 +1413,7 @@ let count = 0;
       if (!res.valid) return;
       state.oppShotsFired.push(res);
       state.shotHistory.push({ shooter: oppRole, ...res });
+      if (res.hit) pulseOwnFleetTab();
       state.p2p.send({
         type: 'result',
         matchId: state.matchId,
@@ -1942,14 +2005,31 @@ let count = 0;
     const isStudy = state.mode === 'study';
     $('ownBoardCard').hidden = isStudy;
     $('boardsGrid').classList.toggle('is-single', isStudy);
+    $('boardsGrid').dataset.mobileView = isStudy ? 'radar' : state.mobileView;
+    const tabsEl = $('mobileBoardTabs');
+    if (tabsEl) {
+      tabsEl.hidden = isStudy;
+      $('tabRadarBtn').classList.toggle('is-active', state.mobileView === 'radar');
+      $('tabRadarBtn').setAttribute('aria-selected', String(state.mobileView === 'radar'));
+      $('tabOwnBtn').classList.toggle('is-active', state.mobileView === 'own');
+      $('tabOwnBtn').setAttribute('aria-selected', String(state.mobileView === 'own'));
+    }
 
     if (state.mode === 'online' && state.p2pRole === 'spectator' && state.specSnap) {
       const snap = state.specSnap;
       $('radarTitle').textContent = t('guestBoard');
       $('ownTitle').textContent = t('hostBoard');
+      if (tabsEl) {
+        $('tabRadarLabel').textContent = t('guestBoard');
+        $('tabOwnLabel').textContent = t('hostBoard');
+      }
       $('evalHint').hidden = true;
       const guestSunk = snap.hostShots.filter(s => s.sunk && s.sunkShip).map(s => ({ ...s.sunkShip, _sunk: true }));
       const hostSunk = snap.guestShots.filter(s => s.sunk && s.sunkShip).map(s => ({ ...s.sunkShip, _sunk: true }));
+      if (tabsEl) {
+        $('tabRadarCount').textContent = `${5 - guestSunk.length}/5`;
+        $('tabOwnCount').textContent = `${5 - hostSunk.length}/5`;
+      }
       const guestShipsToDraw = snap.status === 'finished' && snap.revealedGuestFleet
         ? snap.revealedGuestFleet.map(sh => ({ ...sh, _sunk: guestSunk.some(x => x.id === sh.id) }))
         : guestSunk;
@@ -1965,6 +2045,10 @@ let count = 0;
 
     $('radarTitle').textContent = t('enemyRadar');
     $('ownTitle').textContent = t('yourFleet');
+    if (tabsEl) {
+      $('tabRadarLabel').textContent = t('enemyRadar');
+      $('tabOwnLabel').textContent = t('yourFleet');
+    }
 
     let myShots, oppShots, ownShips, ownSunkIds, enemySunkShips, canFire;
 
@@ -2002,6 +2086,10 @@ let count = 0;
     const enemySunkIds = myShots.filter(s => s.sunk && s.shipId).map(s => s.shipId);
     renderFleetBar($('enemyFleetBar'), enemySunkIds);
     renderFleetBar($('ownFleetBar'), ownSunkIds);
+    if (tabsEl) {
+      $('tabRadarCount').textContent = `${5 - enemySunkIds.length}/5`;
+      $('tabOwnCount').textContent = `${5 - ownSunkIds.length}/5`;
+    }
 
     // CRITICAL Anti-Cheat Invariant:
     // Computer Assist heatmap uses ONLY public myShots and enemySunkIds — NEVER reads hidden opponent ship coordinates!
@@ -2182,11 +2270,11 @@ let count = 0;
     }
     $('statusText').textContent = msg;
 
-    // SHA-256 Lock Fingerprint pill
+    // SHA-256 Lock Fingerprint pill (shown only in Online P2P; Solo/Local verify at endgame)
     const lockEl = $('commitBadge');
     const fp = state.mode === 'online'
       ? (state.oppCommit || state.p1Commit)
-      : (state.p2Commit || state.p1Commit);
+      : '';
     if (fp) {
       lockEl.textContent = `🔒 ${t('commitLocked')} #${fp.slice(0, 8)}`;
       lockEl.hidden = false;
@@ -2393,8 +2481,11 @@ let count = 0;
     });
     $('resultShareBtn').addEventListener('click', e => {
       const headline = $('resultHeadline').textContent || '';
+      const shotsN = state.myShotsFired.length;
+      const hitsN = state.myShotsFired.filter(s => s.hit).length;
+      const statsSuffix = shotsN > 0 ? ` (${hitsN}/${shotsN})` : '';
       const verifiedSuffix = state.auditResult?.verified ? ` · ${t('verifiedFair')}` : '';
-      const text = `${t('appTitle')} — ${headline}${verifiedSuffix}`;
+      const text = `${t('appTitle')} — ${headline}${statsSuffix}${verifiedSuffix}`;
       shareWithFallback({ title: t('appTitle'), text, url: cleanPageUrl() }, e.currentTarget);
     });
     $('shareUrlBtn').addEventListener('click', e => {
@@ -2518,8 +2609,24 @@ let count = 0;
     $('clearBtn').addEventListener('click', clearDraft);
     $('lockBtn').addEventListener('click', lockCurrentFleet);
 
-    // New Game / Forfeit / Rematch
-    $('newGameBtn').addEventListener('click', () => {
+    // Mobile Battle Board Switcher
+    if ($('tabRadarBtn')) {
+      $('tabRadarBtn').addEventListener('click', () => {
+        state.mobileView = 'radar';
+        renderBattle();
+      });
+    }
+    if ($('tabOwnBtn')) {
+      $('tabOwnBtn').addEventListener('click', () => {
+        state.mobileView = 'own';
+        $('tabOwnBtn').classList.remove('is-hit-pulse');
+        renderBattle();
+      });
+    }
+
+    // New Game / Forfeit / Rematch (2-step confirm during active battle)
+    function executeNewGame() {
+      clearConfirmPending();
       if (state.mode === 'solo') resetSolo();
       else if (state.mode === 'local') resetLocal();
       else if (state.mode === 'online' && state.p2p && state.p2pRole !== 'spectator') {
@@ -2527,14 +2634,33 @@ let count = 0;
         state.p2p.send({ type: 'rematch', matchId: nextId });
         resetOnlineRound(nextId);
       }
+    }
+    $('newGameBtn').addEventListener('click', () => {
+      if (state.phase === 'battle') {
+        if (confirmPending?.kind === 'newGame') {
+          executeNewGame();
+        } else {
+          armConfirm('newGame');
+        }
+        return;
+      }
+      executeNewGame();
     });
-    $('forfeitBtn').addEventListener('click', handleForfeit);
+    $('forfeitBtn').addEventListener('click', () => {
+      if (state.phase !== 'battle') return;
+      if (confirmPending?.kind === 'forfeit') {
+        clearConfirmPending();
+        handleForfeit();
+      } else {
+        armConfirm('forfeit');
+      }
+    });
     $('rematchBtn').addEventListener('click', () => {
       if (state.mode === 'study') {
         if (state.studyIndex >= 0) startStudyPuzzle(state.studyIndex + 1);
         else if (state.studyCustom) startCustomPuzzle(state.studyCustom.ships, state.studyCustom.shots, state.studyCustom.title);
       } else {
-        $('newGameBtn').click();
+        executeNewGame();
       }
     });
 

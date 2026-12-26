@@ -344,7 +344,52 @@ button:disabled { opacity: .45; cursor: not-allowed }
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
+.mobile-board-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.board-tab {
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: .88rem;
+  font-weight: 600;
+  background: var(--btn);
+  color: var(--ink);
+  border-radius: 10px;
+  justify-content: center;
+  gap: 6px;
+}
+.board-tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+  background: rgba(44, 42, 38, .12);
+}
+.board-tab.is-active .tab-badge {
+  background: rgba(255, 255, 255, .22);
+}
+@keyframes hitPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 59, 43, 0); }
+  40% { box-shadow: 0 0 0 4px rgba(201, 59, 43, .42); background: var(--warn-bg); color: var(--warn); }
+}
+.board-tab.is-hit-pulse {
+  animation: hitPulse .65s ease 2;
+}
+@media (max-width: 759px) {
+  .panel { padding: 10px }
+  .boards-grid[data-mobile-view="radar"] #ownBoardCard { display: none }
+  .boards-grid[data-mobile-view="own"] #radarBoardCard { display: none }
+}
 @media (min-width: 760px) {
+  .mobile-board-tabs { display: none }
   .boards-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -495,10 +540,27 @@ button:disabled { opacity: .45; cursor: not-allowed }
   color: #fff;
 }
 
+.action-bar button.is-confirming {
+  background: var(--warn);
+  color: #fff;
+  outline: 2px solid #f4b7b2;
+  outline-offset: 1px;
+}
 .place-actions, .p2p-btns, .share-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.place-actions #lockBtn {
+  margin-inline-start: auto;
+  min-width: 7.5rem;
+}
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  font-weight: 500;
+  flex: 0 0 auto;
 }
 .primary-btn {
   background: var(--accent);
