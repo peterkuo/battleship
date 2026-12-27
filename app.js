@@ -32,6 +32,10 @@ let count = 0;
     let lang = parsed && typeof parsed.lang === 'string' ? parsed.lang : null;
     let aiLevel = parsed && Number.isInteger(parsed.aiLevel) && parsed.aiLevel >= 1 && parsed.aiLevel <= 6
       ? parsed.aiLevel : null;
+    const bgTheme = parsed && typeof parsed.bgTheme === 'string' && (parsed.bgTheme === 'custom' || ['warm','parchment','sage','slate','walnut','charcoal'].includes(parsed.bgTheme))
+      ? parsed.bgTheme : 'warm';
+    const bgCustom = parsed && typeof parsed.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.bgCustom)
+      ? parsed.bgCustom.toLowerCase() : '#f4f1e8';
     if (!lang) {
       try {
         const legacyLang = localStorage.getItem('bs_lang');
@@ -44,9 +48,81 @@ let count = 0;
         if (Number.isInteger(legacyLvl) && legacyLvl >= 1 && legacyLvl <= 6) aiLevel = legacyLvl;
       } catch {}
     }
-    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4 };
+    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4, bgTheme, bgCustom };
   }
   const prefs = loadPrefs();
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', btnActive: '#dcd5c4', ink: '#2c2a26', soft: '#595348', line: '#d6cfc0', accent: '#38574a', accentStrong: '#2b4439', accentInk: '#ffffff', warn: '#b3261e', warnBg: '#fdecea', ok: '#216148', okBg: '#e4f3ec', bannerBg: '#fef6e4', bannerBorder: '#e6c67c', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', btnActive: '#c8c0ae', ink: '#27231e', soft: '#524b41', line: '#c4bba8', accent: '#355245', accentStrong: '#284036', accentInk: '#ffffff', warn: '#a82622', warnBg: '#ebd6d2', ok: '#1f543e', okBg: '#cfe0d6', bannerBg: '#e4dac5', bannerBorder: '#bba982', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', btnActive: '#bacab9', ink: '#1e2820', soft: '#465448', line: '#b4c6b6', accent: '#2c5540', accentStrong: '#214231', accentInk: '#ffffff', warn: '#a42622', warnBg: '#e6d6d2', ok: '#1e5038', okBg: '#c5dacb', bannerBg: '#dce4d2', bannerBorder: '#aab99b', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', btnActive: '#b9c5d1', ink: '#1d252d', soft: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentStrong: '#203d57', accentInk: '#ffffff', warn: '#a42622', warnBg: '#e7d7d5', ok: '#1f4f44', okBg: '#c8d8e6', bannerBg: '#dce2e8', bannerBorder: '#a9b8c7', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', btnActive: '#473e34', ink: '#f3ece0', soft: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentStrong: '#91b8a0', accentInk: '#141c17', warn: '#ff8c82', warnBg: '#422624', ok: '#8dd0a8', okBg: '#22382c', bannerBg: '#3d301d', bannerBorder: '#695232', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', btnActive: '#353e3a', ink: '#eef1ed', soft: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentStrong: '#8fc2a8', accentInk: '#111814', warn: '#ff8c82', warnBg: '#3a2220', ok: '#8dd0a8', okBg: '#20362b', bannerBg: '#2e2b21', bannerBorder: '#5d5336', dark: true }
+  };
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const s = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb), surface: s(dark ? 14 : 11), btn: s(dark ? 26 : -14), btnActive: s(dark ? 38 : -26),
+      ink: dark ? '#f2f0eb' : '#1f1d1a', soft: dark ? '#c2beb5' : '#4a4640', line: s(dark ? 42 : -30),
+      accent: dark ? '#7cb396' : '#2f5242', accentStrong: dark ? '#90c4a9' : '#234033', accentInk: dark ? '#101814' : '#ffffff',
+      warn: dark ? '#ff8c82' : '#a82622', warnBg: dark ? '#3d2422' : '#f5ddd9',
+      ok: dark ? '#8dd0a8' : '#1f543e', okBg: dark ? '#21362b' : '#d2e2d8',
+      bannerBg: dark ? '#3a301e' : '#f3ead6', bannerBorder: dark ? '#695332' : '#ccb88c', dark
+    };
+  }
+  function applyBgTheme(key, customHex) {
+    const p = key === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[key] || BG_PRESETS.warm);
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', p.bg);
+    rs.setProperty('--surface', p.surface);
+    rs.setProperty('--card', p.surface);
+    rs.setProperty('--btn', p.btn);
+    rs.setProperty('--btn-active', p.btnActive);
+    rs.setProperty('--ink', p.ink);
+    rs.setProperty('--soft', p.soft);
+    rs.setProperty('--line', p.line);
+    rs.setProperty('--accent', p.accent);
+    rs.setProperty('--accent-strong', p.accentStrong);
+    rs.setProperty('--accent-ink', p.accentInk);
+    rs.setProperty('--warn', p.warn);
+    rs.setProperty('--warn-bg', p.warnBg);
+    rs.setProperty('--ok', p.ok);
+    rs.setProperty('--ok-bg', p.okBg);
+    rs.setProperty('--banner-bg', p.bannerBg);
+    rs.setProperty('--banner-border', p.bannerBorder);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', String(sw.dataset.bgTheme === key));
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = key === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  function isAnyDialogOpen() {
+    for (const id of ['helpDialog', 'modesDialog', 'studyDialog', 'ioDialog', 'shareDialog', 'qrDialog', 'p2pDialog']) {
+      const d = $(id);
+      if (d && d.open) return true;
+    }
+    return false;
+  }
   function savePrefs(patch) {
     Object.assign(prefs, patch, { schemaVersion: PREFS_SCHEMA_VERSION });
     try {
@@ -103,7 +179,7 @@ let count = 0;
   const savedLang = prefs.lang;
   const t = (key, vars) => {
     const dict = messages[currentLang] || messages.en;
-    let s = dict[key] || messages.en[key] || key;
+    let s = dict[key] || messages.en[key] || '';
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
     }
@@ -2585,7 +2661,7 @@ let count = 0;
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement && document.activeElement.tagName;
       const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      const anyDialogOpen = isAnyDialogOpen();
       if (e.key === 'Escape' && !anyDialogOpen && $('errorRecoveryBanner') && !$('errorRecoveryBanner').hidden) {
         errorBannerShown = false;
         $('errorRecoveryBanner').hidden = true;
@@ -2606,6 +2682,19 @@ let count = 0;
       }
     });
     $('randomBtn').addEventListener('click', randomizeDraft);
+    applyBgTheme(prefs.bgTheme || 'warm', prefs.bgCustom || '#f4f1e8');
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        savePrefs({ bgTheme: sw.dataset.bgTheme || 'warm' });
+        applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', e => {
+        savePrefs({ bgTheme: 'custom', bgCustom: e.target.value });
+        applyBgTheme('custom', prefs.bgCustom);
+      });
+    }
     $('clearBtn').addEventListener('click', clearDraft);
     $('lockBtn').addEventListener('click', lockCurrentFleet);
 

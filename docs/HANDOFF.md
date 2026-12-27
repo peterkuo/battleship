@@ -2,9 +2,13 @@
 
 > 家族共通規則與踩坑請見 [KNOWLEDGE-TWO-PLAYER.md](../../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md) 與 [TWO-PLAYER-GAME-SPEC.md](../../webapp-kit/docs/TWO-PLAYER-GAME-SPEC.md)。
 
-## 目前狀態（v003）
+## 目前狀態（v004）
 - **授權**：MIT（純 JS 貝氏機率密度熱圖引擎，單一輕量版即達最佳資訊理論水準）。
 - **正式站**：`https://peterkuo.github.io/battleship/`（Repo：`peterkuo/battleship`）。
+- **v004 Wave 2 棋類 `v2`＋`R163` 適用範圍對齊（2026-12-27）**：
+  - 依 `TWO-PLAYER-GAME-SPEC.md` 隱藏資訊／純機率豁免：不硬塞 `#evalBar` 細長勝率條、賽後 3 大失誤覆盤與棋子拖曳上偏（既有拖曳擺艦與貝氏熱圖評估保留）。
+  - 全清 `stability-lint` 4 項 warn 與 `stability-smoke` 2 項 fail：`#language` 收進 `#helpDialog` 偏好設定區、`<dialog id="helpDialog">` 移至首個 `<dialog>`（R111/R168）、補上 `<footer>` `#otherApps` 精確回主頁連結（R110，並於 `tools/verify.mjs` 放行該唯一白名單）、`t(key)` 改安全 fallback（R095）；手機 `< 760px` 單行頂列（`≤ 52px`）＋收斂重複 `.panel-head`，將狀態列→`#placeBoard` 間距自 `79px` 降至 `≤ 24px`。
+  - 新增 `R163` 護眼背景與功能區同步配色（6 組預設色票＋自訂 `<input type="color">`、深色模式棋盤微降亮度 `0.93`），持久化於 `bs_prefs`（`schemaVersion: 1`），18 語系全齊。
 - **v003 評審團 Top 3 修繕摘要（2026-12-26，依 `docs/REVIEW.md`）**：
   - **防誤觸保護（R099）**：戰鬥階段點擊 `#newGameBtn`（新一局）與 `#forfeitBtn`（認輸）改為 3 秒內兩段確認（亮起警告樣式並切換 `confirmNewGame` / `confirmForfeit` 18 語系提示，開火／切模式／終局自動取消）；擺陣操作列 `.place-actions` 將危險鍵 `#clearBtn` 改為低調幽靈鍵並移至最左側，與右側主 CTA `#lockBtn` 拉開視覺距離。
   - **首屏 1 秒可用與降噪**：單人開局與 `resetSolo()` 預設預擺一組隨機合法艦隊（`E.generateRandomFleet()`），進站即可拖曳微調或一鍵點「鎖定艦隊」開戰；`#commitBadge` 改為僅在 `online` 連線對戰顯示（單人／同機／練習隱藏 8 碼雜湊徽章，終局仍完整顯示密碼學驗證結果）；頂列 `.version-line` 補回純文字 `by TaiOne`。

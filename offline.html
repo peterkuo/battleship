@@ -26,6 +26,9 @@
   --soft: #595348;
   --accent: #38574a;
   --accent-strong: #2b4439;
+  --accent-ink: #ffffff;
+  --banner-bg: #fef6e4;
+  --banner-border: #e6c67c;
   --radius: 12px;
   --tap-min: 44px;
   --sea: #e7eff2;
@@ -227,8 +230,8 @@ button:disabled { opacity: .45; cursor: not-allowed }
 
 /* P2P Consent Banner */
 .pvp-banner {
-  background: #fef6e4;
-  border: 1.5px solid #e6c67c;
+  background: var(--banner-bg);
+  border: 1.5px solid var(--banner-border);
   border-radius: 12px;
   padding: 8px 12px;
   display: flex;
@@ -398,7 +401,42 @@ button:disabled { opacity: .45; cursor: not-allowed }
   animation: hitPulse .65s ease 2;
 }
 @media (max-width: 759px) {
-  .panel { padding: 10px }
+  body {
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+  main { gap: 6px }
+  .topbar {
+    flex-wrap: nowrap;
+    max-height: 52px;
+    gap: 4px;
+  }
+  .title-group {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    gap: 4px;
+  }
+  .title-group strong {
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mode-badge,
+  .version-line {
+    display: none;
+  }
+  .top-controls {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .status-bar {
+    padding: 5px 10px;
+    min-height: 32px;
+    font-size: 0.86rem;
+  }
+  .panel { padding: 6px; gap: 6px }
+  #placementPanel .panel-head { display: none }
   .boards-grid[data-mobile-view="radar"] #ownBoardCard { display: none }
   .boards-grid[data-mobile-view="own"] #radarBoardCard { display: none }
 }
@@ -826,6 +864,75 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #pastVersions a:active { opacity: .72 }
 #placeBoard { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab }
 #placeBoard:active { cursor: grabbing }
+
+.prefs-box {
+  background: var(--btn);
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.prefs-box h3 { margin: 0 0 6px; font-size: 0.95rem }
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 0.9rem;
+}
+.pref-row select { background: var(--surface); border: 1px solid var(--line) }
+.pref-row-stack { flex-direction: column; align-items: flex-start; gap: 6px }
+.bg-theme-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.bg-swatches { display: flex; align-items: center; gap: 5px; flex-wrap: wrap }
+.bg-swatch {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.bg-swatch[aria-checked="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.bg-custom-wrap { display: inline-flex; align-items: center; cursor: pointer }
+#bgColorPicker {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+body[data-bg-dark="1"] #placeBoard,
+body[data-bg-dark="1"] #radarBoard,
+body[data-bg-dark="1"] #ownBoard {
+  filter: brightness(0.93);
+}
+body[data-bg-dark="1"] input[type="text"],
+body[data-bg-dark="1"] .io-textarea {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-bg-dark="1"] .shot-chip,
+body[data-bg-dark="1"] .fleet-pip,
+body[data-bg-dark="1"] .room-code-display {
+  background: var(--btn);
+  color: var(--ink);
+}
+body[data-bg-dark="1"] .primary-btn,
+body[data-bg-dark="1"] #evalToggle[aria-pressed="true"],
+body[data-bg-dark="1"] .board-tab.is-active,
+body[data-bg-dark="1"] .context-nav button[aria-pressed="true"] {
+  color: var(--accent-ink);
+}
+.other-apps { margin-top: 8px }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -859,7 +966,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <option value="p1" data-text="assistP1">Assist: P1 Only</option>
           <option value="p2" data-text="assistP2">Assist: P2 Only</option>
         </select>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/></svg></button>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -1039,6 +1145,67 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 
+  <!-- Help Dialog (first dialog for R111/R168 site.js guard) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <h3 data-text="helpRuleTitle">Anti-Cheat SHA-256 Rules</h3>
+    <p data-text="helpRuleBody"></p>
+    <section class="prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <div class="pref-row pref-row-stack">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" title="Warm ivory" aria-label="Warm ivory" aria-checked="true" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" title="Parchment" aria-label="Parchment" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" title="Sage green" aria-label="Sage green" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" title="Cool slate" aria-label="Cool slate" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" title="Study walnut" aria-label="Study walnut" aria-checked="false" role="radio"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" title="Midnight charcoal" aria-label="Midnight charcoal" aria-checked="false" role="radio"></button>
+          </div>
+          <label class="bg-custom-wrap" title="Custom color">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom color">
+          </label>
+        </div>
+      </div>
+    </section>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <p class="other-apps">
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">More apps by TaiOne ↗</a>
+      </p>
+    </footer>
+  </dialog>
+
   <dialog id="modesDialog" aria-labelledby="modesHeading">
     <form method="dialog" class="dialog-head">
       <h2 id="modesHeading" data-text="modesMenu">Modes</h2>
@@ -1161,41 +1328,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     </div>
   </dialog>
 
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" class="icon-close" aria-label="Close">×</button>
-    </form>
-    <h3 data-text="helpRuleTitle">Anti-Cheat SHA-256 Rules</h3>
-    <p data-text="helpRuleBody"></p>
-    <p data-text="fixedVersion"></p>
-    <footer>
-      <p data-text="author"></p>
-      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-    </footer>
-  </dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1388,7 +1522,27 @@ const messages = {
     "errorResetBtn": "Reset settings",
     "errorReloadBtn": "Reload",
     "confirmNewGame": "Confirm New?",
-    "confirmForfeit": "Confirm Forfeit?"
+    "confirmForfeit": "Confirm Forfeit?",
+    "evalBarHelpText": "The slim evaluation bar compares current position advantage. Against Lv.1–5 it reflects expected win rate vs. that level; in Lv.6, local 2P, study, or review it shows objective engine evaluation.",
+    "bgThemeLabel": "Page background",
+    "bgThemeWarm": "Warm ivory",
+    "bgThemeParchment": "Parchment",
+    "bgThemeSage": "Sage green",
+    "bgThemeSlate": "Cool slate",
+    "bgThemeWalnut": "Study walnut",
+    "bgThemeCharcoal": "Midnight charcoal",
+    "bgThemeCustom": "Custom color",
+    "reviewMistakesBtn": "Review top 3 mistakes",
+    "reviewNoMistakes": "No major mistakes found (all drops ≤ 2%).",
+    "reviewDropLabel": "Win rate drop -{drop}%",
+    "cat_mistakes": "Mistakes",
+    "mistakesEmpty": "No saved mistakes yet. Missed study guesses and post-game blunders appear here.",
+    "studyGuessGood": "Great alternative! (Book move: {move})",
+    "shareChallengeLabel": "Share as challenge (hide solution)",
+    "resignConfirm": "Tap again to resign",
+    "newGameConfirm": "Tap again to start a new game",
+    "prefsTitle": "Preferences",
+    "otherApps": "More apps by TaiOne ↗"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1577,7 +1731,27 @@ const messages = {
     "errorResetBtn": "重設設定",
     "errorReloadBtn": "重新載入",
     "confirmNewGame": "確定重開？",
-    "confirmForfeit": "確定認輸？"
+    "confirmForfeit": "確定認輸？",
+    "evalBarHelpText": "細長勝率條顯示目前盤面優勢。單人對 Lv.1–5 時依對手實力換算預期勝率；對 Lv.6、雙人、打譜與覆盤顯示引擎客觀評估。",
+    "bgThemeLabel": "背景與功能區配色",
+    "bgThemeWarm": "暖米白",
+    "bgThemeParchment": "護眼羊皮紙",
+    "bgThemeSage": "護眼豆沙綠",
+    "bgThemeSlate": "霧藍冷灰",
+    "bgThemeWalnut": "書房深茶木",
+    "bgThemeCharcoal": "深夜炭墨",
+    "bgThemeCustom": "自訂顏色",
+    "reviewMistakesBtn": "覆盤找 3 大失誤",
+    "reviewNoMistakes": "未發現明顯失誤（單步跌幅均 ≤ 2%）。",
+    "reviewDropLabel": "勝率下跌 -{drop}%",
+    "cat_mistakes": "錯題本",
+    "mistakesEmpty": "尚無錯題紀錄。猜招答錯與賽後覆盤的失誤會自動收錄於此。",
+    "studyGuessGood": "好手同認！（原譜：{move}）",
+    "shareChallengeLabel": "分享挑戰題（隱藏解答）",
+    "resignConfirm": "再點一次確認認輸",
+    "newGameConfirm": "再點一次開始新局",
+    "prefsTitle": "偏好設定",
+    "otherApps": "看更多 TaiOne 小工具 ↗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1766,7 +1940,27 @@ const messages = {
     "errorResetBtn": "重设设置",
     "errorReloadBtn": "重新加载",
     "confirmNewGame": "确定重开？",
-    "confirmForfeit": "确定认输？"
+    "confirmForfeit": "确定认输？",
+    "evalBarHelpText": "细长胜率条显示当前盘面优势。单人对 Lv.1–5 时按对手实力换算预期胜率；对 Lv.6、双人、打谱与复盘显示引擎客观评估。",
+    "bgThemeLabel": "背景与功能区配色",
+    "bgThemeWarm": "暖米白",
+    "bgThemeParchment": "护眼羊皮纸",
+    "bgThemeSage": "护眼豆沙绿",
+    "bgThemeSlate": "雾蓝冷灰",
+    "bgThemeWalnut": "书房深茶木",
+    "bgThemeCharcoal": "深夜炭墨",
+    "bgThemeCustom": "自定义颜色",
+    "reviewMistakesBtn": "复盘找 3 大失误",
+    "reviewNoMistakes": "未发现明显失误（单步跌幅均 ≤ 2%）。",
+    "reviewDropLabel": "胜率下跌 -{drop}%",
+    "cat_mistakes": "错题本",
+    "mistakesEmpty": "尚无错题记录。猜招答错与赛后复盘的失误会自动收录于此。",
+    "studyGuessGood": "好手同认！（原谱：{move}）",
+    "shareChallengeLabel": "分享挑战题（隐藏解答）",
+    "resignConfirm": "再点一次确认认输",
+    "newGameConfirm": "再点一次开始新局",
+    "prefsTitle": "偏好设置",
+    "otherApps": "查看更多 TaiOne 小工具 ↗"
   },
   "ja": {
     "name": "日本語",
@@ -1955,7 +2149,27 @@ const messages = {
     "errorResetBtn": "設定をリセット",
     "errorReloadBtn": "再読み込み",
     "confirmNewGame": "本当にやり直す？",
-    "confirmForfeit": "本当に投了？"
+    "confirmForfeit": "本当に投了？",
+    "evalBarHelpText": "評価バーは現在の優位度を示します。Lv.1–5戦では相手レベル別の期待勝率、Lv.6・2人・棋譜検討では客観評価を表示します。",
+    "bgThemeLabel": "背景とUI配色",
+    "bgThemeWarm": "アイボリー",
+    "bgThemeParchment": "パーチメント",
+    "bgThemeSage": "セージグリーン",
+    "bgThemeSlate": "スレートブルー",
+    "bgThemeWalnut": "ウォールナット",
+    "bgThemeCharcoal": "チャコール",
+    "bgThemeCustom": "カスタム色",
+    "reviewMistakesBtn": "大きな悪手3つを抽出",
+    "reviewNoMistakes": "大きな悪手はありません（低下 ≤ 2%）。",
+    "reviewDropLabel": "勝率低下 -{drop}%",
+    "cat_mistakes": "ミス集",
+    "mistakesEmpty": "保存されたミスはまだありません。",
+    "studyGuessGood": "好手！（元の手順: {move}）",
+    "shareChallengeLabel": "問題として共有（解答を隠す）",
+    "resignConfirm": "もう一度押して投了",
+    "newGameConfirm": "もう一度押して新規対局",
+    "prefsTitle": "設定",
+    "otherApps": "TaiOne の他のアプリ ↗"
   },
   "ko": {
     "name": "한국어",
@@ -2144,7 +2358,27 @@ const messages = {
     "errorResetBtn": "설정 초기화",
     "errorReloadBtn": "새로고침",
     "confirmNewGame": "정말 새 게임?",
-    "confirmForfeit": "정말 기권?"
+    "confirmForfeit": "정말 기권?",
+    "evalBarHelpText": "평가 막대는 현재 형세 우위를 보여줍니다. Lv.1–5에서는 상대 수준별 예상 승률, Lv.6·2인·기보 연구에서는 객관적 평가를 표시합니다.",
+    "bgThemeLabel": "배경 및 패널 색상",
+    "bgThemeWarm": "웜 아이보리",
+    "bgThemeParchment": "양피지",
+    "bgThemeSage": "세이지 그린",
+    "bgThemeSlate": "쿨 슬레이트",
+    "bgThemeWalnut": "월넛 다크",
+    "bgThemeCharcoal": "차콜 다크",
+    "bgThemeCustom": "사용자 지정",
+    "reviewMistakesBtn": "주요 실수 3개 복기",
+    "reviewNoMistakes": "큰 실수가 없습니다(하락 ≤ 2%).",
+    "reviewDropLabel": "승률 하락 -{drop}%",
+    "cat_mistakes": "오답노트",
+    "mistakesEmpty": "저장된 실수가 아직 없습니다.",
+    "studyGuessGood": "좋은 수! (원보: {move})",
+    "shareChallengeLabel": "문제 링크 공유 (정답 숨김)",
+    "resignConfirm": "한 번 더 눌러 기권",
+    "newGameConfirm": "한 번 더 눌러 새 게임",
+    "prefsTitle": "환경 설정",
+    "otherApps": "TaiOne 앱 더 보기 ↗"
   },
   "es": {
     "name": "Español",
@@ -2333,7 +2567,27 @@ const messages = {
     "errorResetBtn": "Restablecer ajustes",
     "errorReloadBtn": "Recargar",
     "confirmNewGame": "¿Reiniciar?",
-    "confirmForfeit": "¿Rendirse?"
+    "confirmForfeit": "¿Rendirse?",
+    "evalBarHelpText": "La barra de evaluación muestra la ventaja actual. Contra Nv.1–5 refleja la tasa esperada; en Nv.6, 2P y estudio muestra la evaluación objetiva.",
+    "bgThemeLabel": "Fondo de página",
+    "bgThemeWarm": "Marfil cálido",
+    "bgThemeParchment": "Pergamino",
+    "bgThemeSage": "Verde salvia",
+    "bgThemeSlate": "Gris pizarra",
+    "bgThemeWalnut": "Nogal oscuro",
+    "bgThemeCharcoal": "Carbón nocturno",
+    "bgThemeCustom": "Color personalizado",
+    "reviewMistakesBtn": "Revisar 3 errores clave",
+    "reviewNoMistakes": "Sin errores graves (caídas ≤ 2%).",
+    "reviewDropLabel": "Caída -{drop}%",
+    "cat_mistakes": "Errores",
+    "mistakesEmpty": "Aún no hay errores guardados.",
+    "studyGuessGood": "¡Buena alternativa! (Libro: {move})",
+    "shareChallengeLabel": "Compartir reto (ocultar solución)",
+    "resignConfirm": "Toca otra vez para rendirte",
+    "newGameConfirm": "Toca otra vez para nueva partida",
+    "prefsTitle": "Preferencias",
+    "otherApps": "Más apps de TaiOne ↗"
   },
   "pt": {
     "name": "Português",
@@ -2522,7 +2776,27 @@ const messages = {
     "errorResetBtn": "Redefinir ajustes",
     "errorReloadBtn": "Recarregar",
     "confirmNewGame": "Confirmar novo?",
-    "confirmForfeit": "Confirmar desistir?"
+    "confirmForfeit": "Confirmar desistir?",
+    "evalBarHelpText": "A barra de avaliação mostra a vantagem atual. Contra Nv.1–5 reflete a expectativa; em Nv.6, 2J e estudo mostra a avaliação objetiva.",
+    "bgThemeLabel": "Fundo da página",
+    "bgThemeWarm": "Marfim quente",
+    "bgThemeParchment": "Pergaminho",
+    "bgThemeSage": "Verde sálvia",
+    "bgThemeSlate": "Ardósia fria",
+    "bgThemeWalnut": "Nogueira escura",
+    "bgThemeCharcoal": "Carvão noturno",
+    "bgThemeCustom": "Cor personalizada",
+    "reviewMistakesBtn": "Rever 3 maiores erros",
+    "reviewNoMistakes": "Sem erros graves (quedas ≤ 2%).",
+    "reviewDropLabel": "Queda -{drop}%",
+    "cat_mistakes": "Erros",
+    "mistakesEmpty": "Nenhum erro salvo ainda.",
+    "studyGuessGood": "Boa alternativa! (Original: {move})",
+    "shareChallengeLabel": "Compartilhar desafio (ocultar solução)",
+    "resignConfirm": "Toque novamente para desistir",
+    "newGameConfirm": "Toque novamente para novo jogo",
+    "prefsTitle": "Preferências",
+    "otherApps": "Mais apps de TaiOne ↗"
   },
   "fr": {
     "name": "Français",
@@ -2711,7 +2985,27 @@ const messages = {
     "errorResetBtn": "Réinitialiser",
     "errorReloadBtn": "Recharger",
     "confirmNewGame": "Nouvelle partie ?",
-    "confirmForfeit": "Abandonner ?"
+    "confirmForfeit": "Abandonner ?",
+    "evalBarHelpText": "La barre d’évaluation montre l’avantage actuel. Face aux Nv.1–5 elle reflète le taux attendu ; en Nv.6, 2J et étude elle affiche l’évaluation objective.",
+    "bgThemeLabel": "Arrière-plan",
+    "bgThemeWarm": "Ivoire chaud",
+    "bgThemeParchment": "Parchemin",
+    "bgThemeSage": "Vert sauge",
+    "bgThemeSlate": "Ardoise douce",
+    "bgThemeWalnut": "Noyer sombre",
+    "bgThemeCharcoal": "Charbon nuit",
+    "bgThemeCustom": "Couleur personnalisée",
+    "reviewMistakesBtn": "Analyser 3 erreurs clés",
+    "reviewNoMistakes": "Aucune grosse erreur (baisse ≤ 2%).",
+    "reviewDropLabel": "Baisse -{drop}%",
+    "cat_mistakes": "Erreurs",
+    "mistakesEmpty": "Aucune erreur enregistrée.",
+    "studyGuessGood": "Bonne alternative ! (Coup : {move})",
+    "shareChallengeLabel": "Partager en défi (cacher la solution)",
+    "resignConfirm": "Appuyer encore pour abandonner",
+    "newGameConfirm": "Appuyer encore pour nouvelle partie",
+    "prefsTitle": "Préférences",
+    "otherApps": "Autres apps de TaiOne ↗"
   },
   "de": {
     "name": "Deutsch",
@@ -2900,7 +3194,27 @@ const messages = {
     "errorResetBtn": "Zurücksetzen",
     "errorReloadBtn": "Neu laden",
     "confirmNewGame": "Wirklich neu?",
-    "confirmForfeit": "Wirklich aufgeben?"
+    "confirmForfeit": "Wirklich aufgeben?",
+    "evalBarHelpText": "Die Bewertungsleiste zeigt den aktuellen Vorteil. Gegen Lv.1–5 zeigt sie die erwartete Gewinnchance; in Lv.6, 2P und Studium die objektive Engine-Wertung.",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgThemeWarm": "Warmes Elfenbein",
+    "bgThemeParchment": "Pergament",
+    "bgThemeSage": "Salbeigrün",
+    "bgThemeSlate": "Schiefergrau",
+    "bgThemeWalnut": "Nussbaum dunkel",
+    "bgThemeCharcoal": "Anthrazit",
+    "bgThemeCustom": "Eigene Farbe",
+    "reviewMistakesBtn": "Top-3-Fehler prüfen",
+    "reviewNoMistakes": "Keine großen Fehler (Rückgang ≤ 2%).",
+    "reviewDropLabel": "Verlust -{drop}%",
+    "cat_mistakes": "Fehler",
+    "mistakesEmpty": "Noch keine gespeicherten Fehler.",
+    "studyGuessGood": "Gute Alternative! (Buchzug: {move})",
+    "shareChallengeLabel": "Als Rätsel teilen (Lösung verbergen)",
+    "resignConfirm": "Nochmal tippen zum Aufgeben",
+    "newGameConfirm": "Nochmal tippen für neues Spiel",
+    "prefsTitle": "Einstellungen",
+    "otherApps": "Weitere Apps von TaiOne ↗"
   },
   "it": {
     "name": "Italiano",
@@ -3089,7 +3403,27 @@ const messages = {
     "errorResetBtn": "Ripristina impostazioni",
     "errorReloadBtn": "Ricarica",
     "confirmNewGame": "Nuova partita?",
-    "confirmForfeit": "Conferma resa?"
+    "confirmForfeit": "Conferma resa?",
+    "evalBarHelpText": "La barra di valutazione mostra il vantaggio attuale. Contro Lv.1–5 riflette la probabilità attesa; in Lv.6, 2G e studio mostra la valutazione oggettiva.",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgThemeWarm": "Avorio caldo",
+    "bgThemeParchment": "Pergamena",
+    "bgThemeSage": "Verde salvia",
+    "bgThemeSlate": "Ardesia",
+    "bgThemeWalnut": "Noce scuro",
+    "bgThemeCharcoal": "Carbone",
+    "bgThemeCustom": "Colore personalizzato",
+    "reviewMistakesBtn": "Rivedi 3 errori chiave",
+    "reviewNoMistakes": "Nessun errore grave (cali ≤ 2%).",
+    "reviewDropLabel": "Calo -{drop}%",
+    "cat_mistakes": "Errori",
+    "mistakesEmpty": "Nessun errore salvato.",
+    "studyGuessGood": "Ottima alternativa! (Libro: {move})",
+    "shareChallengeLabel": "Condividi sfida (nascondi soluzione)",
+    "resignConfirm": "Tocca ancora per arrenderti",
+    "newGameConfirm": "Tocca ancora per nuova partita",
+    "prefsTitle": "Preferenze",
+    "otherApps": "Altre app di TaiOne ↗"
   },
   "ru": {
     "name": "Русский",
@@ -3278,7 +3612,27 @@ const messages = {
     "errorResetBtn": "Сбросить настройки",
     "errorReloadBtn": "Перезагрузить",
     "confirmNewGame": "Точно заново?",
-    "confirmForfeit": "Точно сдаться?"
+    "confirmForfeit": "Точно сдаться?",
+    "evalBarHelpText": "Полоса оценки показывает текущий перевес. Против Ур.1–5 отражает ожидаемый шанс; в Ур.6, 2И и разборе — объективную оценку.",
+    "bgThemeLabel": "Фон страницы",
+    "bgThemeWarm": "Тёплая слоновая кость",
+    "bgThemeParchment": "Пергамент",
+    "bgThemeSage": "Шалфейный",
+    "bgThemeSlate": "Холодный сланец",
+    "bgThemeWalnut": "Тёмный орех",
+    "bgThemeCharcoal": "Ночной уголь",
+    "bgThemeCustom": "Свой цвет",
+    "reviewMistakesBtn": "Разобрать 3 ошибки",
+    "reviewNoMistakes": "Грубых ошибок нет (падение ≤ 2%).",
+    "reviewDropLabel": "Падение -{drop}%",
+    "cat_mistakes": "Ошибки",
+    "mistakesEmpty": "Сохранённых ошибок пока нет.",
+    "studyGuessGood": "Хорошая альтернатива! (В партии: {move})",
+    "shareChallengeLabel": "Поделиться задачей (без ответа)",
+    "resignConfirm": "Нажмите ещё раз, чтобы сдаться",
+    "newGameConfirm": "Нажмите ещё раз для новой партии",
+    "prefsTitle": "Настройки",
+    "otherApps": "Другие приложения TaiOne ↗"
   },
   "tr": {
     "name": "Türkçe",
@@ -3467,7 +3821,27 @@ const messages = {
     "errorResetBtn": "Ayarları sıfırla",
     "errorReloadBtn": "Yeniden yükle",
     "confirmNewGame": "Yeni oyun?",
-    "confirmForfeit": "Teslim ol?"
+    "confirmForfeit": "Teslim ol?",
+    "evalBarHelpText": "Değerlendirme çubuğu güncel üstünlüğü gösterir. Sv.1–5’te beklenen kazanma oranını; Sv.6, 2O ve çalışmada nesnel motor değerlendirmesini gösterir.",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgThemeWarm": "Sıcak fildişi",
+    "bgThemeParchment": "Parşömen",
+    "bgThemeSage": "Adaçayı yeşili",
+    "bgThemeSlate": "Soğuk arduvaz",
+    "bgThemeWalnut": "Koyu ceviz",
+    "bgThemeCharcoal": "Gece kömürü",
+    "bgThemeCustom": "Özel renk",
+    "reviewMistakesBtn": "İlk 3 hatayı incele",
+    "reviewNoMistakes": "Büyük hata yok (düşüş ≤ %2).",
+    "reviewDropLabel": "Düşüş -%{drop}",
+    "cat_mistakes": "Hatalar",
+    "mistakesEmpty": "Henüz kayıtlı hata yok.",
+    "studyGuessGood": "İyi alternatif! (Kitap: {move})",
+    "shareChallengeLabel": "Meydan okuma paylaş (çözümü gizle)",
+    "resignConfirm": "Çekilmek için tekrar dokun",
+    "newGameConfirm": "Yeni oyun için tekrar dokun",
+    "prefsTitle": "Tercihler",
+    "otherApps": "TaiOne diğer uygulamalar ↗"
   },
   "ar": {
     "name": "العربية",
@@ -3656,7 +4030,27 @@ const messages = {
     "errorResetBtn": "إعادة ضبط الإعدادات",
     "errorReloadBtn": "إعادة التحميل",
     "confirmNewGame": "تأكيد لعبة جديدة؟",
-    "confirmForfeit": "تأكيد الانسحاب؟"
+    "confirmForfeit": "تأكيد الانسحاب؟",
+    "evalBarHelpText": "يوضح شريط التقييم أفضلية الموقف الحالي. ضد المستويات 1–5 يعكس نسبة الفوز المتوقعة؛ وفي المستوى 6 واللعب الثنائي والدراسة يعرض التقييم الموضوعي.",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgThemeWarm": "عاجي دافئ",
+    "bgThemeParchment": "رق قديم",
+    "bgThemeSage": "أخضر مريمي",
+    "bgThemeSlate": "رمادي أردوازي",
+    "bgThemeWalnut": "جوز داكن",
+    "bgThemeCharcoal": "فحمي ليلي",
+    "bgThemeCustom": "لون مخصص",
+    "reviewMistakesBtn": "مراجعة أكبر 3 أخطاء",
+    "reviewNoMistakes": "لا توجد أخطاء كبيرة (الهبوط ≤ 2%).",
+    "reviewDropLabel": "انخفاض -{drop}%",
+    "cat_mistakes": "الأخطاء",
+    "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
+    "studyGuessGood": "بديل ممتاز! (النقلة الأصلية: {move})",
+    "shareChallengeLabel": "مشاركة كتحدٍ (إخفاء الحل)",
+    "resignConfirm": "اضغط مرة أخرى للاستسلام",
+    "newGameConfirm": "اضغط مرة أخرى لبدء لعبة جديدة",
+    "prefsTitle": "التفضيلات",
+    "otherApps": "المزيد من تطبيقات TaiOne ↗"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3845,7 +4239,27 @@ const messages = {
     "errorResetBtn": "सेटिंग रीसेट करें",
     "errorReloadBtn": "पुनः लोड करें",
     "confirmNewGame": "नया खेल शुरू करें?",
-    "confirmForfeit": "हार मानें?"
+    "confirmForfeit": "हार मानें?",
+    "evalBarHelpText": "मूल्यांकन पट्टी वर्तमान बढ़त दिखाती है। स्तर 1–5 के विरुद्ध अपेक्षित जीत दर और स्तर 6, 2P व अध्ययन में निष्पक्ष मूल्यांकन दिखता है।",
+    "bgThemeLabel": "पृष्ठभूमि रंग",
+    "bgThemeWarm": "गर्म हाथीदांत",
+    "bgThemeParchment": "पार्चमेंट",
+    "bgThemeSage": "सेज हरा",
+    "bgThemeSlate": "स्लेट नीला",
+    "bgThemeWalnut": "गहरा अखरोट",
+    "bgThemeCharcoal": "चारकोल डार्क",
+    "bgThemeCustom": "कस्टम रंग",
+    "reviewMistakesBtn": "शीर्ष 3 गलतियाँ देखें",
+    "reviewNoMistakes": "कोई बड़ी गलती नहीं मिली (गिरावट ≤ 2%)।",
+    "reviewDropLabel": "गिरावट -{drop}%",
+    "cat_mistakes": "गलतियाँ",
+    "mistakesEmpty": "अभी कोई सहेजी गई गलती नहीं है।",
+    "studyGuessGood": "बढ़िया विकल्प! (मूल चाल: {move})",
+    "shareChallengeLabel": "चुनौती के रूप में साझा करें (हल छिपाएँ)",
+    "resignConfirm": "हार मानने के लिए फिर टैप करें",
+    "newGameConfirm": "नई बाज़ी के लिए फिर टैप करें",
+    "prefsTitle": "प्राथमिकताएँ",
+    "otherApps": "TaiOne के और ऐप ↗"
   },
   "bn": {
     "name": "বাংলা",
@@ -4034,7 +4448,27 @@ const messages = {
     "errorResetBtn": "সেটিং রিসেট",
     "errorReloadBtn": "পুনরায় লোড",
     "confirmNewGame": "নতুন খেলা নিশ্চিত?",
-    "confirmForfeit": "হার মানবেন?"
+    "confirmForfeit": "হার মানবেন?",
+    "evalBarHelpText": "মূল্যায়ন বার বর্তমান সুবিধা দেখায়। Lv.1–5 এর বিপক্ষে প্রত্যাশিত জয়ের হার এবং Lv.6, 2P ও অধ্যয়নে নিরপেক্ষ মূল্যায়ন দেখায়।",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgThemeWarm": "উষ্ণ আইভরি",
+    "bgThemeParchment": "পার্চমেন্ট",
+    "bgThemeSage": "সেজ সবুজ",
+    "bgThemeSlate": "স্লেট নীল",
+    "bgThemeWalnut": "গাঢ় আখরোট",
+    "bgThemeCharcoal": "চারকোল ডার্ক",
+    "bgThemeCustom": "নিজস্ব রঙ",
+    "reviewMistakesBtn": "শীর্ষ ৩টি ভুল দেখুন",
+    "reviewNoMistakes": "বড় কোনো ভুল পাওয়া যায়নি (পতন ≤ ২%)।",
+    "reviewDropLabel": "পতন -{drop}%",
+    "cat_mistakes": "ভুলসমূহ",
+    "mistakesEmpty": "এখনও কোনো ভুল সংরক্ষিত নেই।",
+    "studyGuessGood": "দারুণ বিকল্প! (মূল চাল: {move})",
+    "shareChallengeLabel": "চ্যালেঞ্জ হিসেবে শেয়ার করুন (সমাধান লুকান)",
+    "resignConfirm": "পরাজয় মানতে আবার ট্যাপ করুন",
+    "newGameConfirm": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
+    "prefsTitle": "পছন্দসমূহ",
+    "otherApps": "TaiOne-এর আরও অ্যাপ ↗"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4223,7 +4657,27 @@ const messages = {
     "errorResetBtn": "Reset pengaturan",
     "errorReloadBtn": "Muat ulang",
     "confirmNewGame": "Yakin mulai baru?",
-    "confirmForfeit": "Yakin menyerah?"
+    "confirmForfeit": "Yakin menyerah?",
+    "evalBarHelpText": "Bilah evaluasi menunjukkan keunggulan posisi saat ini. Melawan Lv.1–5 menampilkan peluang menang sesuai level; di Lv.6, 2P & studi menampilkan evaluasi objektif.",
+    "bgThemeLabel": "Latar halaman",
+    "bgThemeWarm": "Gading hangat",
+    "bgThemeParchment": "Perkamen",
+    "bgThemeSage": "Hijau sage",
+    "bgThemeSlate": "Biru batu",
+    "bgThemeWalnut": "Kenari gelap",
+    "bgThemeCharcoal": "Arang malam",
+    "bgThemeCustom": "Warna khusus",
+    "reviewMistakesBtn": "Tinjau 3 kesalahan utama",
+    "reviewNoMistakes": "Tidak ada kesalahan besar (turun ≤ 2%).",
+    "reviewDropLabel": "Turun -{drop}%",
+    "cat_mistakes": "Kesalahan",
+    "mistakesEmpty": "Belum ada catatan kesalahan.",
+    "studyGuessGood": "Alternatif bagus! (Asli: {move})",
+    "shareChallengeLabel": "Bagikan tantangan (sembunyikan solusi)",
+    "resignConfirm": "Ketuk lagi untuk menyerah",
+    "newGameConfirm": "Ketuk lagi untuk mulai baru",
+    "prefsTitle": "Preferensi",
+    "otherApps": "Aplikasi TaiOne lainnya ↗"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4412,7 +4866,27 @@ const messages = {
     "errorResetBtn": "Đặt lại cài đặt",
     "errorReloadBtn": "Tải lại",
     "confirmNewGame": "Chơi ván mới?",
-    "confirmForfeit": "Chắc chắn đầu hàng?"
+    "confirmForfeit": "Chắc chắn đầu hàng?",
+    "evalBarHelpText": "Thanh đánh giá thể hiện ưu thế hiện tại. Trước Lv.1–5 hiển thị tỉ lệ thắng kỳ vọng; ở Lv.6, 2 người & học cờ hiển thị đánh giá khách quan.",
+    "bgThemeLabel": "Màu nền trang",
+    "bgThemeWarm": "Trắng ngà ấm",
+    "bgThemeParchment": "Giấy da",
+    "bgThemeSage": "Xanh xám dịu",
+    "bgThemeSlate": "Xanh đá lạnh",
+    "bgThemeWalnut": "Gỗ óc chó tối",
+    "bgThemeCharcoal": "Than đêm",
+    "bgThemeCustom": "Màu tùy chỉnh",
+    "reviewMistakesBtn": "Xem 3 sai lầm lớn",
+    "reviewNoMistakes": "Không có sai lầm lớn (giảm ≤ 2%).",
+    "reviewDropLabel": "Giảm -{drop}%",
+    "cat_mistakes": "Lỗi sai",
+    "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
+    "studyGuessGood": "Nước hay tương đương! (Sách: {move})",
+    "shareChallengeLabel": "Chia sẻ thử thách (ẩn đáp án)",
+    "resignConfirm": "Chạm lần nữa để đầu hàng",
+    "newGameConfirm": "Chạm lần nữa để bắt đầu ván mới",
+    "prefsTitle": "Tùy chọn",
+    "otherApps": "Thêm ứng dụng của TaiOne ↗"
   },
   "th": {
     "name": "ไทย",
@@ -4601,7 +5075,27 @@ const messages = {
     "errorResetBtn": "รีเซ็ตการตั้งค่า",
     "errorReloadBtn": "โหลดใหม่",
     "confirmNewGame": "เริ่มเกมใหม่?",
-    "confirmForfeit": "ยืนยันยอมแพ้?"
+    "confirmForfeit": "ยืนยันยอมแพ้?",
+    "evalBarHelpText": "แถบประเมินแสดงความได้เปรียบปัจจุบัน เมื่อเล่นกับ Lv.1–5 จะแสดงโอกาสชนะที่คาดหวัง ส่วน Lv.6, 2 คน และโหมดศึกษาจะแสดงค่าประเมินกลาง",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgThemeWarm": "งาช้างอุ่น",
+    "bgThemeParchment": "กระดาษพาร์ชเมนต์",
+    "bgThemeSage": "เขียวเสจ",
+    "bgThemeSlate": "เทาหินชนวน",
+    "bgThemeWalnut": "วอลนัตเข้ม",
+    "bgThemeCharcoal": "ถ่านกลางคืน",
+    "bgThemeCustom": "สีที่กำหนดเอง",
+    "reviewMistakesBtn": "ทบทวน 3 ข้อผิดพลาดใหญ่",
+    "reviewNoMistakes": "ไม่พบข้อผิดพลาดใหญ่ (ลด ≤ 2%)",
+    "reviewDropLabel": "ลดลง -{drop}%",
+    "cat_mistakes": "ข้อผิดพลาด",
+    "mistakesEmpty": "ยังไม่มีข้อผิดพลาดที่บันทึกไว้",
+    "studyGuessGood": "ทางเลือกที่ดีมาก! (ตามตำรา: {move})",
+    "shareChallengeLabel": "แชร์เป็นโจทย์ (ซ่อนคำตอบ)",
+    "resignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
+    "newGameConfirm": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
+    "prefsTitle": "การตั้งค่า",
+    "otherApps": "แอปเพิ่มเติมจาก TaiOne ↗"
   }
 };
 
@@ -7501,6 +7995,10 @@ let count = 0;
     let lang = parsed && typeof parsed.lang === 'string' ? parsed.lang : null;
     let aiLevel = parsed && Number.isInteger(parsed.aiLevel) && parsed.aiLevel >= 1 && parsed.aiLevel <= 6
       ? parsed.aiLevel : null;
+    const bgTheme = parsed && typeof parsed.bgTheme === 'string' && (parsed.bgTheme === 'custom' || ['warm','parchment','sage','slate','walnut','charcoal'].includes(parsed.bgTheme))
+      ? parsed.bgTheme : 'warm';
+    const bgCustom = parsed && typeof parsed.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.bgCustom)
+      ? parsed.bgCustom.toLowerCase() : '#f4f1e8';
     if (!lang) {
       try {
         const legacyLang = localStorage.getItem('bs_lang');
@@ -7513,9 +8011,81 @@ let count = 0;
         if (Number.isInteger(legacyLvl) && legacyLvl >= 1 && legacyLvl <= 6) aiLevel = legacyLvl;
       } catch {}
     }
-    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4 };
+    return { schemaVersion: PREFS_SCHEMA_VERSION, lang, aiLevel: aiLevel ?? 4, bgTheme, bgCustom };
   }
   const prefs = loadPrefs();
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', btnActive: '#dcd5c4', ink: '#2c2a26', soft: '#595348', line: '#d6cfc0', accent: '#38574a', accentStrong: '#2b4439', accentInk: '#ffffff', warn: '#b3261e', warnBg: '#fdecea', ok: '#216148', okBg: '#e4f3ec', bannerBg: '#fef6e4', bannerBorder: '#e6c67c', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', btnActive: '#c8c0ae', ink: '#27231e', soft: '#524b41', line: '#c4bba8', accent: '#355245', accentStrong: '#284036', accentInk: '#ffffff', warn: '#a82622', warnBg: '#ebd6d2', ok: '#1f543e', okBg: '#cfe0d6', bannerBg: '#e4dac5', bannerBorder: '#bba982', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', btnActive: '#bacab9', ink: '#1e2820', soft: '#465448', line: '#b4c6b6', accent: '#2c5540', accentStrong: '#214231', accentInk: '#ffffff', warn: '#a42622', warnBg: '#e6d6d2', ok: '#1e5038', okBg: '#c5dacb', bannerBg: '#dce4d2', bannerBorder: '#aab99b', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', btnActive: '#b9c5d1', ink: '#1d252d', soft: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentStrong: '#203d57', accentInk: '#ffffff', warn: '#a42622', warnBg: '#e7d7d5', ok: '#1f4f44', okBg: '#c8d8e6', bannerBg: '#dce2e8', bannerBorder: '#a9b8c7', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', btnActive: '#473e34', ink: '#f3ece0', soft: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentStrong: '#91b8a0', accentInk: '#141c17', warn: '#ff8c82', warnBg: '#422624', ok: '#8dd0a8', okBg: '#22382c', bannerBg: '#3d301d', bannerBorder: '#695232', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', btnActive: '#353e3a', ink: '#eef1ed', soft: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentStrong: '#8fc2a8', accentInk: '#111814', warn: '#ff8c82', warnBg: '#3a2220', ok: '#8dd0a8', okBg: '#20362b', bannerBg: '#2e2b21', bannerBorder: '#5d5336', dark: true }
+  };
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const s = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb), surface: s(dark ? 14 : 11), btn: s(dark ? 26 : -14), btnActive: s(dark ? 38 : -26),
+      ink: dark ? '#f2f0eb' : '#1f1d1a', soft: dark ? '#c2beb5' : '#4a4640', line: s(dark ? 42 : -30),
+      accent: dark ? '#7cb396' : '#2f5242', accentStrong: dark ? '#90c4a9' : '#234033', accentInk: dark ? '#101814' : '#ffffff',
+      warn: dark ? '#ff8c82' : '#a82622', warnBg: dark ? '#3d2422' : '#f5ddd9',
+      ok: dark ? '#8dd0a8' : '#1f543e', okBg: dark ? '#21362b' : '#d2e2d8',
+      bannerBg: dark ? '#3a301e' : '#f3ead6', bannerBorder: dark ? '#695332' : '#ccb88c', dark
+    };
+  }
+  function applyBgTheme(key, customHex) {
+    const p = key === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[key] || BG_PRESETS.warm);
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', p.bg);
+    rs.setProperty('--surface', p.surface);
+    rs.setProperty('--card', p.surface);
+    rs.setProperty('--btn', p.btn);
+    rs.setProperty('--btn-active', p.btnActive);
+    rs.setProperty('--ink', p.ink);
+    rs.setProperty('--soft', p.soft);
+    rs.setProperty('--line', p.line);
+    rs.setProperty('--accent', p.accent);
+    rs.setProperty('--accent-strong', p.accentStrong);
+    rs.setProperty('--accent-ink', p.accentInk);
+    rs.setProperty('--warn', p.warn);
+    rs.setProperty('--warn-bg', p.warnBg);
+    rs.setProperty('--ok', p.ok);
+    rs.setProperty('--ok-bg', p.okBg);
+    rs.setProperty('--banner-bg', p.bannerBg);
+    rs.setProperty('--banner-border', p.bannerBorder);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', String(sw.dataset.bgTheme === key));
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = key === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  function isAnyDialogOpen() {
+    for (const id of ['helpDialog', 'modesDialog', 'studyDialog', 'ioDialog', 'shareDialog', 'qrDialog', 'p2pDialog']) {
+      const d = $(id);
+      if (d && d.open) return true;
+    }
+    return false;
+  }
   function savePrefs(patch) {
     Object.assign(prefs, patch, { schemaVersion: PREFS_SCHEMA_VERSION });
     try {
@@ -7572,7 +8142,7 @@ let count = 0;
   const savedLang = prefs.lang;
   const t = (key, vars) => {
     const dict = messages[currentLang] || messages.en;
-    let s = dict[key] || messages.en[key] || key;
+    let s = dict[key] || messages.en[key] || '';
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
     }
@@ -10054,7 +10624,7 @@ let count = 0;
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement && document.activeElement.tagName;
       const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
+      const anyDialogOpen = isAnyDialogOpen();
       if (e.key === 'Escape' && !anyDialogOpen && $('errorRecoveryBanner') && !$('errorRecoveryBanner').hidden) {
         errorBannerShown = false;
         $('errorRecoveryBanner').hidden = true;
@@ -10075,6 +10645,19 @@ let count = 0;
       }
     });
     $('randomBtn').addEventListener('click', randomizeDraft);
+    applyBgTheme(prefs.bgTheme || 'warm', prefs.bgCustom || '#f4f1e8');
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        savePrefs({ bgTheme: sw.dataset.bgTheme || 'warm' });
+        applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', e => {
+        savePrefs({ bgTheme: 'custom', bgCustom: e.target.value });
+        applyBgTheme('custom', prefs.bgCustom);
+      });
+    }
     $('clearBtn').addEventListener('click', clearDraft);
     $('lockBtn').addEventListener('click', lockCurrentFleet);
 
