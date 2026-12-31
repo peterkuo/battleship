@@ -208,7 +208,8 @@ const messages = {
     "resignConfirm": "Tap again to resign",
     "newGameConfirm": "Tap again to start a new game",
     "prefsTitle": "Preferences",
-    "otherApps": "More apps by TaiOne ↗"
+    "otherApps": "More apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -417,7 +418,8 @@ const messages = {
     "resignConfirm": "再點一次確認認輸",
     "newGameConfirm": "再點一次開始新局",
     "prefsTitle": "偏好設定",
-    "otherApps": "看更多 TaiOne 小工具 ↗"
+    "otherApps": "看更多 TaiOne 小工具 ↗",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -626,7 +628,8 @@ const messages = {
     "resignConfirm": "再点一次确认认输",
     "newGameConfirm": "再点一次开始新局",
     "prefsTitle": "偏好设置",
-    "otherApps": "查看更多 TaiOne 小工具 ↗"
+    "otherApps": "查看更多 TaiOne 小工具 ↗",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -835,7 +838,8 @@ const messages = {
     "resignConfirm": "もう一度押して投了",
     "newGameConfirm": "もう一度押して新規対局",
     "prefsTitle": "設定",
-    "otherApps": "TaiOne の他のアプリ ↗"
+    "otherApps": "TaiOne の他のアプリ ↗",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -1044,7 +1048,8 @@ const messages = {
     "resignConfirm": "한 번 더 눌러 기권",
     "newGameConfirm": "한 번 더 눌러 새 게임",
     "prefsTitle": "환경 설정",
-    "otherApps": "TaiOne 앱 더 보기 ↗"
+    "otherApps": "TaiOne 앱 더 보기 ↗",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -1253,7 +1258,8 @@ const messages = {
     "resignConfirm": "Toca otra vez para rendirte",
     "newGameConfirm": "Toca otra vez para nueva partida",
     "prefsTitle": "Preferencias",
-    "otherApps": "Más apps de TaiOne ↗"
+    "otherApps": "Más apps de TaiOne ↗",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -1462,7 +1468,8 @@ const messages = {
     "resignConfirm": "Toque novamente para desistir",
     "newGameConfirm": "Toque novamente para novo jogo",
     "prefsTitle": "Preferências",
-    "otherApps": "Mais apps de TaiOne ↗"
+    "otherApps": "Mais apps de TaiOne ↗",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -1671,7 +1678,8 @@ const messages = {
     "resignConfirm": "Appuyer encore pour abandonner",
     "newGameConfirm": "Appuyer encore pour nouvelle partie",
     "prefsTitle": "Préférences",
-    "otherApps": "Autres apps de TaiOne ↗"
+    "otherApps": "Autres apps de TaiOne ↗",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -1880,7 +1888,8 @@ const messages = {
     "resignConfirm": "Nochmal tippen zum Aufgeben",
     "newGameConfirm": "Nochmal tippen für neues Spiel",
     "prefsTitle": "Einstellungen",
-    "otherApps": "Weitere Apps von TaiOne ↗"
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -2089,7 +2098,8 @@ const messages = {
     "resignConfirm": "Tocca ancora per arrenderti",
     "newGameConfirm": "Tocca ancora per nuova partita",
     "prefsTitle": "Preferenze",
-    "otherApps": "Altre app di TaiOne ↗"
+    "otherApps": "Altre app di TaiOne ↗",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -2298,7 +2308,8 @@ const messages = {
     "resignConfirm": "Нажмите ещё раз, чтобы сдаться",
     "newGameConfirm": "Нажмите ещё раз для новой партии",
     "prefsTitle": "Настройки",
-    "otherApps": "Другие приложения TaiOne ↗"
+    "otherApps": "Другие приложения TaiOne ↗",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -2507,7 +2518,8 @@ const messages = {
     "resignConfirm": "Çekilmek için tekrar dokun",
     "newGameConfirm": "Yeni oyun için tekrar dokun",
     "prefsTitle": "Tercihler",
-    "otherApps": "TaiOne diğer uygulamalar ↗"
+    "otherApps": "TaiOne diğer uygulamalar ↗",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -2716,7 +2728,8 @@ const messages = {
     "resignConfirm": "اضغط مرة أخرى للاستسلام",
     "newGameConfirm": "اضغط مرة أخرى لبدء لعبة جديدة",
     "prefsTitle": "التفضيلات",
-    "otherApps": "المزيد من تطبيقات TaiOne ↗"
+    "otherApps": "المزيد من تطبيقات TaiOne ↗",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2925,7 +2938,8 @@ const messages = {
     "resignConfirm": "हार मानने के लिए फिर टैप करें",
     "newGameConfirm": "नई बाज़ी के लिए फिर टैप करें",
     "prefsTitle": "प्राथमिकताएँ",
-    "otherApps": "TaiOne के और ऐप ↗"
+    "otherApps": "TaiOne के और ऐप ↗",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -3134,7 +3148,8 @@ const messages = {
     "resignConfirm": "পরাজয় মানতে আবার ট্যাপ করুন",
     "newGameConfirm": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
     "prefsTitle": "পছন্দসমূহ",
-    "otherApps": "TaiOne-এর আরও অ্যাপ ↗"
+    "otherApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3343,7 +3358,8 @@ const messages = {
     "resignConfirm": "Ketuk lagi untuk menyerah",
     "newGameConfirm": "Ketuk lagi untuk mulai baru",
     "prefsTitle": "Preferensi",
-    "otherApps": "Aplikasi TaiOne lainnya ↗"
+    "otherApps": "Aplikasi TaiOne lainnya ↗",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3552,7 +3568,8 @@ const messages = {
     "resignConfirm": "Chạm lần nữa để đầu hàng",
     "newGameConfirm": "Chạm lần nữa để bắt đầu ván mới",
     "prefsTitle": "Tùy chọn",
-    "otherApps": "Thêm ứng dụng của TaiOne ↗"
+    "otherApps": "Thêm ứng dụng của TaiOne ↗",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -3761,7 +3778,8 @@ const messages = {
     "resignConfirm": "แตะอีกครั้งเพื่อยอมแพ้",
     "newGameConfirm": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
     "prefsTitle": "การตั้งค่า",
-    "otherApps": "แอปเพิ่มเติมจาก TaiOne ↗"
+    "otherApps": "แอปเพิ่มเติมจาก TaiOne ↗",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
