@@ -28,7 +28,7 @@ function enableDownload() {
 export function fixedHTML(html, version, license) {
   const checked = html
     .replace(/<script>\n'use strict';\n\n\/\/ Zero-dependency WebRTC P2P[\s\S]*?<\/script>/, '')
-    .replace(/<a id="otherApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '');
+    .replace(/<a id="(?:otherApps|moreApps)" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="otherApps">[^<]*<\/a>/g, '');
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '"+version+"';") ||
       !html.includes('<head>') || !html.includes('</body>') ||
       !license.trim() || !html.includes(license.trim().replaceAll('&','&amp;').replaceAll('<','&lt;')) ||

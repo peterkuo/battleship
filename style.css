@@ -919,6 +919,64 @@ body[data-bg-dark="1"] .context-nav button[aria-pressed="true"] {
   color: var(--accent-ink);
 }
 .other-apps { margin-top: 8px }
+/* Desktop 2-column R107 full-bleed board layout */
+@media (min-width: 860px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: stretch;
+  }
+  #placementPanel, #battlePanel, #shieldOverlay {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #placementPanel .placement-grid,
+  #placementPanel .place-layout {
+    grid-template-columns: minmax(0, 560px) minmax(200px, 1fr);
+  }
+  #placementPanel .board-wrap {
+    max-width: min(100%, calc(100dvh - 180px), 560px);
+  }
+  #battlePanel .board-wrap {
+    max-width: min(100%, 440px);
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
+  .status-bar { grid-column: 2; grid-row: 2; }
+  #shotLog, #studyBar, #setupBar, #resultCard, #pvpConsentBanner, #errorRecoveryBanner {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  #actionBar { grid-column: 2; grid-row: 4; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -926,4 +984,8 @@ body[data-bg-dark="1"] .context-nav button[aria-pressed="true"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
 }

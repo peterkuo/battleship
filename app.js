@@ -1163,6 +1163,44 @@ let count = 0;
     count = 1;
   }
 
+  // Never switch the rendered fleet while the device is changing hands.
+  function requestLocalHistory(action) {
+    const opponent = state.turn === 'p1' ? 'p2' : 'p1';
+    state.shieldNext = { labelKey: opponent === 'p1' ? 'passToP1' : 'passToP2', action };
+    renderAll();
+  }
+
+  function resolveLocalHistory(accept) {
+    const action = state.shieldNext?.action;
+    if (state.mode !== 'local' || !action) return;
+    if (accept) {
+      const undo = action === 'undo';
+      const shot = undo ? state.shotHistory.at(-1) : state.redoHistory.at(-1)?.[0];
+      if (!shot) return;
+      const board = shot.shooter === 'p1' ? state.p2Board : state.p1Board;
+      const res = undo ? E.undoShot(board) : E.redoShot(board);
+      if (res.valid && undo) {
+        reopenBattleFromFinished();
+        state.redoHistory.push([state.shotHistory.pop()]);
+        state.turn = shot.shooter;
+      } else if (res.valid) {
+        state.redoHistory.pop();
+        state.shotHistory.push({ shooter: shot.shooter, ...res });
+        if (res.allSunk) {
+          state.shieldNext = null;
+          finishLocal(shot.shooter, 'all_sunk');
+          return;
+        }
+        state.turn = shot.shooter === 'p1' ? 'p2' : 'p1';
+      }
+    }
+    state.shieldNext = {
+      labelKey: state.turn === 'p1' ? 'passToP1' : 'passToP2',
+      onReady: () => { state.shieldNext = null; renderAll(); }
+    };
+    renderAll();
+  }
+
   function handleUndo() {
     if (!canUndo()) return;
 
@@ -1213,22 +1251,7 @@ let count = 0;
       return;
     }
 
-    if (state.mode === 'local') {
-      reopenBattleFromFinished();
-      const last = state.shotHistory.pop();
-      if (!last) return;
-      const targetBoard = last.shooter === 'p1' ? state.p2Board : state.p1Board;
-      const u = E.undoShot(targetBoard);
-      if (!u.valid) {
-        state.shotHistory.push(last);
-        return;
-      }
-      state.redoHistory.push([last]);
-      state.turn = last.shooter;
-      state.shieldNext = null;
-      renderAll();
-      return;
-    }
+    if (state.mode === 'local') return requestLocalHistory('undo');
 
     if (state.mode === 'online' && state.p2p && state.p2pRole !== 'spectator') {
       state.pendingUndoReq = 'sent';
@@ -1286,21 +1309,7 @@ let count = 0;
       return;
     }
 
-    if (state.mode === 'local') {
-      const bundle = state.redoHistory.pop();
-      if (!bundle || bundle.length === 0) return;
-      const entry = bundle[0];
-      const targetBoard = entry.shooter === 'p1' ? state.p2Board : state.p1Board;
-      const res = E.redoShot(targetBoard);
-      if (!res.valid) return;
-      state.shotHistory.push({ shooter: entry.shooter, ...res });
-      if (res.allSunk) {
-        finishLocal(entry.shooter, 'all_sunk');
-        return;
-      }
-      state.turn = entry.shooter === 'p1' ? 'p2' : 'p1';
-      renderAll();
-    }
+    if (state.mode === 'local') return requestLocalHistory('redo');
   }
 
   function applyOnlineUndo() {
@@ -2388,7 +2397,12 @@ let count = 0;
     const shielded = Boolean(state.shieldNext);
     $('shieldOverlay').hidden = !shielded;
     if (shielded) {
+      const action = state.shieldNext.action;
       $('shieldText').textContent = t(state.shieldNext.labelKey);
+      $('historyQuestion').hidden = !action;
+      $('historyAction').textContent = action ? t(action) + '？' : '';
+      $('shieldReadyBtn').hidden = Boolean(action);
+      for (const id of ['ownBoard', 'radarBoard', 'placeBoard']) $(id).replaceChildren();
       $('placementPanel').hidden = true;
       $('battlePanel').hidden = true;
       $('resultCard').hidden = true;
@@ -2753,6 +2767,8 @@ let count = 0;
       }
     });
 
+    $('historyAccept').addEventListener('click', () => resolveLocalHistory(true));
+    $('historyDecline').addEventListener('click', () => resolveLocalHistory(false));
     $('shieldReadyBtn').addEventListener('click', () => {
       if (state.shieldNext?.onReady) state.shieldNext.onReady();
     });

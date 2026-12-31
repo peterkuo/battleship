@@ -56,3 +56,11 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 實機 iPhone Safari / Android Chrome 主畫面獨立安裝模式與實體觸控手勢待真人抽測。
 - 待協調者統一將 `webApps` 公開清單同步至 `v002`。
+
+## 2026-12-29 · wave1 BATTLESHIP-P1-001
+
+同機雙人悔棋及前進先遮蔽並清空艦隊圖，再由對方同意或拒絕。雙方決定後須確認交接才顯示該玩家艦隊。保留原單人與連線流程。 Chrome 桌機及手機尺寸離線檔、專案測試 16 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 css-top-gap-double-safe-area、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 16 項及 strict 通過。沿用本機候選，未提交、未發布。
